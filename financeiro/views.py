@@ -266,10 +266,11 @@ def comprovantes_lista(request):
 def comprovante_detalhe(request, pk):
     from .models import Comprovante
     from . import comprovantes as svc
-    from .baixa import mensalidades_em_aberto
+    from .baixa import buscar_pessoas, mensalidades_em_aberto, pessoa_pelo_whatsapp, salvar_numero
 
     c = get_object_or_404(Comprovante, pk=pk)
-    nome_alt = (request.POST.get('nome') or request.GET.get('nome') or '').strip() or None
+    pessoa = (request.POST.get('pessoa') or request.GET.get('pessoa') or '').strip() or None
+    busca = (request.GET.get('busca') or '').strip()
 
     if request.method == 'POST' and c.status == 'aguardando':
         acao = request.POST.get('acao')
@@ -279,18 +280,22 @@ def comprovante_detalhe(request, pk):
             if not ids and not futuras:
                 messages.warning(request, 'Marque ao menos uma mensalidade para dar baixa.')
             else:
-                pagas = svc.aprovar(c, request.user, ids, incluir_futuras=futuras, nome_alternativo=nome_alt)
+                pagas = svc.aprovar(c, request.user, ids, incluir_futuras=futuras, pessoa=pessoa)
                 messages.success(request, f'Baixa feita em {len(pagas)} mensalidade(s).')
+                if pessoa and request.POST.get('salvar_numero') == '1':
+                    salvou, texto = salvar_numero(c.whatsapp, pessoa, nome=c.contato_nome)
+                    (messages.success if salvou else messages.warning)(request, texto)
                 return redirect('financeiro:comprovantes')
         elif acao == 'rejeitar':
             svc.rejeitar(c, request.user, request.POST.get('motivo', '').strip())
             messages.success(request, 'Comprovante rejeitado.')
             return redirect('financeiro:comprovantes')
 
-    pendencias, nome_pagador, listas, plano = svc.avaliar(c, nome_alternativo=nome_alt)
+    pendencias, nome_pagador, listas, plano = svc.avaliar(c, pessoa=pessoa)
     abertas = mensalidades_em_aberto(listas) if listas is not None else []
     marcadas = {m.pk for m in plano.a_pagar} if plano else set()
     eh_pdf = '.pdf' in (c.anexo_url or '').lower() or c.dados_extraidos.get('formato') == 'pdf'
+    dono_do_numero = pessoa_pelo_whatsapp(c.whatsapp) if c.whatsapp else None
     return render(request, 'financeiro/comprovante_detalhe.html', {
         'c': c,
         'pendencias': pendencias,
@@ -298,6 +303,10 @@ def comprovante_detalhe(request, pk):
         'abertas': abertas,
         'marcadas': marcadas,
         'plano': plano,
-        'nome_alt': nome_alt or '',
+        'pessoa': pessoa or '',
+        'busca': busca,
+        'achados': buscar_pessoas(busca) if busca else [],
+        'pode_salvar_numero': bool(pessoa and c.whatsapp and dono_do_numero != pessoa),
+        'numero_de_outro': bool(pessoa and dono_do_numero and dono_do_numero != pessoa),
         'eh_pdf': eh_pdf,
     })

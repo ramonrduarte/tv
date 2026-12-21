@@ -15,7 +15,7 @@ from django.db import IntegrityError, transaction
 from django.urls import reverse
 from django.utils import timezone
 
-from .baixa import aplicar_baixa, buscar_pagador, planejar_baixa, so_digitos
+from .baixa import aplicar_baixa, buscar_pagador, listas_da_pessoa, planejar_baixa, so_digitos
 from .models import Comprovante
 
 
@@ -45,17 +45,18 @@ def recebedor_confere(comprovante):
     return False
 
 
-def avaliar(comprovante, nome_alternativo=None):
+def avaliar(comprovante, pessoa=None):
     """
-    Confere o comprovante sem gravar nada.
+    Confere o comprovante sem gravar nada. `pessoa` ('p<id>' ou 'c<id>') troca
+    a identificação pelo WhatsApp pela pessoa escolhida na tela.
     Devolve (pendencias, nome_pagador, listas, plano). Sem pendências = pode baixar sozinho.
     """
     pendencias = []
 
-    nome_pagador, listas = buscar_pagador(
-        whatsapp=None if nome_alternativo else comprovante.whatsapp,
-        nome=nome_alternativo,
-    )
+    if pessoa:
+        nome_pagador, listas = listas_da_pessoa(pessoa)
+    else:
+        nome_pagador, listas = buscar_pagador(whatsapp=comprovante.whatsapp)
     plano = None
     if not nome_pagador:
         pendencias.append('Pagador não encontrado pelo WhatsApp')
@@ -205,12 +206,12 @@ def registrar(dados):
     return c, True, _texto_nota(c)
 
 
-def aprovar(comprovante, usuario, mensalidades_ids, incluir_futuras=False, nome_alternativo=None):
+def aprovar(comprovante, usuario, mensalidades_ids, incluir_futuras=False, pessoa=None):
     """Baixa manual pela tela de conferência. Devolve as mensalidades pagas."""
     from .baixa import PlanoBaixa
     from .models import Mensalidade
 
-    _, _, listas, plano = avaliar(comprovante, nome_alternativo=nome_alternativo)
+    _, nome_pagador, listas, plano = avaliar(comprovante, pessoa=pessoa)
     escolhidas = list(
         Mensalidade.objects.filter(pk__in=mensalidades_ids, status__in=['pendente', 'atrasado'])
         .select_related('lista').order_by('vencimento')
@@ -225,6 +226,8 @@ def aprovar(comprovante, usuario, mensalidades_ids, incluir_futuras=False, nome_
         comprovante.motivo = (comprovante.motivo + f'\nAprovado manualmente por {usuario}').strip()
         comprovante.decidido_por = usuario
         comprovante.decidido_em = timezone.now()
+        if nome_pagador:
+            comprovante.pagador_identificado = nome_pagador
         comprovante.save()
         comprovante.mensalidades.add(*pagas)
     return pagas

@@ -45,35 +45,118 @@ def mesmo_numero(a, b):
     return len(da) >= 8 and len(db) >= 8 and (da.endswith(db) or db.endswith(da))
 
 
-def buscar_pagador(whatsapp=None, nome=None):
+def listas_da_pessoa(chave):
     """
-    Identifica quem está pagando e devolve (nome_exibicao, listas_ativas).
-    Procura primeiro em Pagador e depois em Cliente (quem paga as próprias
-    listas). Devolve (None, None) se não achar.
+    chave = 'p<id>' (Pagador) ou 'c<id>' (Cliente). Devolve (nome, listas_ativas)
+    ou (None, None). Do cliente entram só as listas sem pagador separado.
     """
     from clientes.models import Cliente, Pagador
     from listas.models import ListaCanais
 
+    chave = (chave or '').strip()
+    if len(chave) < 2 or chave[0] not in 'pc' or not chave[1:].isdigit():
+        return None, None
+    pk = int(chave[1:])
+    if chave[0] == 'p':
+        p = Pagador.objects.filter(pk=pk).first()
+        return (p.nome, ListaCanais.objects.filter(ativa=True, pagador=p)) if p else (None, None)
+    c = Cliente.objects.filter(pk=pk).first()
+    return (c.nome, ListaCanais.objects.filter(ativa=True, cliente=c, pagador__isnull=True)) if c else (None, None)
+
+
+def pessoa_pelo_whatsapp(whatsapp):
+    """
+    Chave ('p<id>' ou 'c<id>') de quem paga por este número: primeiro o WhatsApp
+    do Pagador, depois o do Cliente, depois os números extras salvos.
+    """
+    from clientes.models import Cliente, NumeroPagamento, Pagador
+
+    if not so_digitos(whatsapp):
+        return None
+    for p in Pagador.objects.exclude(whatsapp=''):
+        if mesmo_numero(p.whatsapp, whatsapp):
+            return f'p{p.pk}'
+    for c in Cliente.objects.filter(ativo=True):
+        if mesmo_numero(c.whatsapp, whatsapp):
+            return f'c{c.pk}'
+    extra = NumeroPagamento.objects.filter(numero_canonico=numero_canonico(whatsapp)).first()
+    if extra:
+        return f'p{extra.pagador_id}' if extra.pagador_id else f'c{extra.cliente_id}'
+    return None
+
+
+def buscar_pagador(whatsapp=None, nome=None):
+    """
+    Identifica quem está pagando e devolve (nome_exibicao, listas_ativas).
+    Pelo WhatsApp (inclusive números extras salvos) ou, sem ele, pelo nome.
+    Devolve (None, None) se não achar.
+    """
+    from clientes.models import Cliente, Pagador
+
     if whatsapp:
-        for p in Pagador.objects.exclude(whatsapp=''):
-            if mesmo_numero(p.whatsapp, whatsapp):
-                return p.nome, ListaCanais.objects.filter(ativa=True, pagador=p)
-        for c in Cliente.objects.filter(ativo=True):
-            if mesmo_numero(c.whatsapp, whatsapp):
-                return c.nome, ListaCanais.objects.filter(ativa=True, cliente=c, pagador__isnull=True)
+        chave = pessoa_pelo_whatsapp(whatsapp)
+        if chave:
+            return listas_da_pessoa(chave)
 
     if nome:
         nome_q = nome.strip()
         p = (Pagador.objects.filter(nome__iexact=nome_q).first()
              or Pagador.objects.filter(nome__icontains=nome_q).first())
         if p:
-            return p.nome, ListaCanais.objects.filter(ativa=True, pagador=p)
+            return listas_da_pessoa(f'p{p.pk}')
         c = (Cliente.objects.filter(nome__iexact=nome_q, ativo=True).first()
              or Cliente.objects.filter(nome__icontains=nome_q, ativo=True).first())
         if c:
-            return c.nome, ListaCanais.objects.filter(ativa=True, cliente=c, pagador__isnull=True)
+            return listas_da_pessoa(f'c{c.pk}')
 
     return None, None
+
+
+def buscar_pessoas(texto, limite=15):
+    """Pagadores e clientes cujo nome (ou apelido) contém o texto, para escolher na tela."""
+    from clientes.models import Cliente, Pagador
+    from django.db.models import Count, Q as Q_
+
+    texto = (texto or '').strip()
+    if len(texto) < 2:
+        return []
+    achados = []
+    for p in (Pagador.objects.filter(nome__icontains=texto)
+              .annotate(n=Count('listas_pagas', filter=Q_(listas_pagas__ativa=True)))[:limite]):
+        achados.append({'chave': f'p{p.pk}', 'nome': p.nome, 'tipo': 'Pagador',
+                        'whatsapp': p.whatsapp, 'listas': p.n})
+    for c in (Cliente.objects.filter(Q_(nome__icontains=texto) | Q_(apelido__icontains=texto))
+              .annotate(n=Count('listas', filter=Q_(listas__ativa=True, listas__pagador__isnull=True)))[:limite]):
+        achados.append({'chave': f'c{c.pk}', 'nome': c.nome, 'tipo': 'Cliente' + ('' if c.ativo else ' (inativo)'),
+                        'whatsapp': c.whatsapp, 'listas': c.n})
+    return achados[:limite * 2]
+
+
+def salvar_numero(whatsapp, chave, nome=''):
+    """
+    Grava o WhatsApp como número de pagamento da pessoa escolhida.
+    Devolve (salvou: bool, mensagem).
+    """
+    from clientes.models import NumeroPagamento
+
+    if not so_digitos(whatsapp) or len(numero_canonico(whatsapp)) < 10:
+        return False, 'Número de WhatsApp inválido; nada foi salvo.'
+    atual = pessoa_pelo_whatsapp(whatsapp)
+    nome_pessoa, _ = listas_da_pessoa(chave)
+    if not nome_pessoa:
+        return False, 'Pessoa não encontrada; o número não foi salvo.'
+    if atual == chave:
+        return False, f'O número já está ligado a {nome_pessoa}.'
+    if atual:
+        outro, _ = listas_da_pessoa(atual)
+        return False, (f'O número já pertence a {outro} e continua ligado a ele. '
+                       f'Para mudar, ajuste o cadastro de {outro}.')
+    NumeroPagamento.objects.create(
+        whatsapp=whatsapp, nome=nome or '',
+        pagador_id=int(chave[1:]) if chave[0] == 'p' else None,
+        cliente_id=int(chave[1:]) if chave[0] == 'c' else None,
+    )
+    return True, f'Número salvo: os próximos comprovantes dele vão para {nome_pessoa}.'
 
 
 # ---------------------------------------------------------------------------

@@ -110,3 +110,41 @@ class Pagador(models.Model):
 
     def __str__(self):
         return self.nome
+
+
+class NumeroPagamento(models.Model):
+    """
+    Outro WhatsApp que paga pelas listas de um pagador ou de um cliente
+    (ex.: a esposa que às vezes paga a lista do marido). Um comprovante vindo
+    deste número é tratado como se viesse do pagador/cliente vinculado.
+    Criado pela tela do comprovante ao dar baixa com "Salvar este WhatsApp".
+    """
+    whatsapp = models.CharField('WhatsApp', max_length=30)
+    numero_canonico = models.CharField(max_length=20, unique=True, editable=False)
+    nome = models.CharField('Nome de quem paga', max_length=200, blank=True)
+    pagador = models.ForeignKey(Pagador, on_delete=models.CASCADE, null=True, blank=True,
+                                related_name='numeros_pagamento')
+    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE, null=True, blank=True,
+                                related_name='numeros_pagamento')
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Número de pagamento'
+        verbose_name_plural = 'Números de pagamento'
+        ordering = ['criado_em']
+        constraints = [
+            models.CheckConstraint(
+                check=(models.Q(pagador__isnull=False, cliente__isnull=True)
+                       | models.Q(pagador__isnull=True, cliente__isnull=False)),
+                name='numero_pagamento_de_um_so',
+            ),
+        ]
+
+    def __str__(self):
+        dono = self.pagador or self.cliente
+        return f'{self.nome or self.whatsapp} → {dono}'
+
+    def save(self, *args, **kwargs):
+        from financeiro.baixa import numero_canonico
+        self.numero_canonico = numero_canonico(self.whatsapp)
+        super().save(*args, **kwargs)

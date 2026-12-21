@@ -19,4 +19,7 @@ urlpatterns = [
     path('pagadores/novo/', views.PagadorCreateView.as_view(), name='pagador_novo'),
     path('pagadores/<int:pk>/editar/', views.PagadorUpdateView.as_view(), name='pagador_editar'),
     path('pagadores/<int:pk>/excluir/', views.pagador_excluir, name='pagador_excluir'),
+
+    # Outros números que pagam (criados na conferência de comprovantes)
+    path('numeros-pagamento/<int:pk>/remover/', views.numero_pagamento_remover, name='numero_pagamento_remover'),
 ]

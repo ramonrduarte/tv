@@ -13,3 +13,12 @@ class ClienteAdmin(admin.ModelAdmin):
 class PagadorAdmin(admin.ModelAdmin):
     list_display = ['nome', 'whatsapp', 'criado_em']
     search_fields = ['nome', 'whatsapp']
+
+
+from .models import NumeroPagamento  # noqa: E402
+
+
+@admin.register(NumeroPagamento)
+class NumeroPagamentoAdmin(admin.ModelAdmin):
+    list_display = ['whatsapp', 'nome', 'pagador', 'cliente', 'criado_em']
+    search_fields = ['whatsapp', 'nome', 'pagador__nome', 'cliente__nome']

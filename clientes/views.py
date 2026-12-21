@@ -527,6 +527,18 @@ def pagador_excluir(request, pk):
     return redirect('clientes:pagadores')
 
 
+@login_required
+def numero_pagamento_remover(request, pk):
+    from .models import NumeroPagamento
+    numero = get_object_or_404(NumeroPagamento, pk=pk)
+    volta = (reverse('clientes:pagador_editar', args=[numero.pagador_id]) if numero.pagador_id
+             else reverse('clientes:detalhe', args=[numero.cliente_id]))
+    if request.method == 'POST':
+        numero.delete()
+        messages.success(request, f'Número {numero.whatsapp} desvinculado.')
+    return redirect(volta)
+
+
 # --- Relatórios ---
 
 @login_required

@@ -255,3 +255,96 @@ class PagamentoAvulsoTests(Base):
         r = self.client.post(reverse('api:pagamento_avulso'), {'whatsapp': '11987654321', 'valor': '50.00'},
                              content_type='application/json', HTTP_X_API_TOKEN=TOKEN)
         self.assertEqual(len(r.json()['mensalidades_pagas']), 2)
+
+
+@override_settings(API_TOKEN_WHATSAPP=TOKEN, COMPROVANTE_RECEBEDORES=['Fulano de Tal'],
+                   COMPROVANTE_BAIXA_AUTOMATICA=True)
+class VinculoPelaTelaTests(Base):
+    """Comprovante de número desconhecido: escolher a pessoa na tela e salvar o número."""
+
+    def setUp(self):
+        super().setUp()
+        from clientes.models import NumeroPagamento  # noqa: F401
+        self.user = User.objects.create_user('op', password='x')
+        self.client.force_login(self.user)
+        self.pagador = Pagador.objects.create(nome='Joana Pagadora', whatsapp='21999990000')
+        ListaCanais.objects.filter(pk__in=[self.a.pk, self.b.pk]).update(pagador=self.pagador)
+        self.ma, self.mb = self.mens(self.a, -5), self.mens(self.b, -3)
+
+    def enviar(self, **extra):
+        dados = comprovante(**{'whatsapp': '5531988887777', 'contato_nome': 'Esposa', **extra})
+        r = self.client.post(reverse('api:comprovantes'), dados, content_type='application/json',
+                             HTTP_X_API_TOKEN=TOKEN)
+        return Comprovante.objects.get(pk=r.json()['id']), r.json()
+
+    def url(self, c):
+        return reverse('financeiro:comprovante', args=[c.pk])
+
+    def test_busca_lista_pessoas_para_escolher(self):
+        c, _ = self.enviar()
+        r = self.client.get(self.url(c), {'busca': 'joana'})
+        self.assertContains(r, 'Joana Pagadora')
+        self.assertContains(r, f'?pessoa=p{self.pagador.pk}')
+        r = self.client.get(self.url(c), {'busca': 'raq'})
+        self.assertContains(r, f'?pessoa=c{self.cliente.pk}')
+
+    def test_escolher_pessoa_mostra_listas_dela_e_opcao_de_salvar(self):
+        c, j = self.enviar()
+        self.assertEqual(j['status'], 'aguardando')
+        r = self.client.get(self.url(c), {'pessoa': f'p{self.pagador.pk}'})
+        self.assertEqual(r.context['marcadas'], {self.ma.pk, self.mb.pk})
+        self.assertTrue(r.context['pode_salvar_numero'])
+        self.assertContains(r, 'Salvar o WhatsApp')
+
+    def test_aprovar_salvando_numero_e_proximo_vem_sozinho(self):
+        from clientes.models import NumeroPagamento
+        c, _ = self.enviar()
+        self.client.post(self.url(c), {'acao': 'aprovar', 'pessoa': f'p{self.pagador.pk}',
+                                       'mensalidades': [self.ma.pk, self.mb.pk], 'salvar_numero': '1'})
+        self.ma.refresh_from_db(); c.refresh_from_db()
+        self.assertEqual(self.ma.status, 'pago')
+        self.assertEqual(c.pagador_identificado, 'Joana Pagadora')
+        n = NumeroPagamento.objects.get()
+        self.assertEqual((n.pagador, n.nome), (self.pagador, 'Esposa'))
+        # Próximo mês, mesmo número (sem o nono dígito): identificado e baixado sozinho
+        prox = [m for m in Mensalidade.objects.filter(status='pendente') if m.lista_id in (self.a.pk, self.b.pk)]
+        self.assertEqual(len(prox), 2)
+        c2, j2 = self.enviar(whatsapp='553188887777', mensagem_id='999', arquivo_hash='c' * 64,
+                             id_transacao='E999', valor='50.00')
+        self.assertEqual(j2['pagador_identificado'], 'Joana Pagadora')
+        self.assertEqual(j2['status'], 'baixado', j2['motivo'])
+
+    def test_aprovar_sem_marcar_salvar_nao_cria_vinculo(self):
+        from clientes.models import NumeroPagamento
+        c, _ = self.enviar()
+        self.client.post(self.url(c), {'acao': 'aprovar', 'pessoa': f'p{self.pagador.pk}',
+                                       'mensalidades': [self.ma.pk]})
+        self.assertFalse(NumeroPagamento.objects.exists())
+
+    def test_numero_que_ja_e_de_outra_pessoa_nao_e_roubado(self):
+        from clientes.models import NumeroPagamento
+        from financeiro.baixa import salvar_numero
+        salvou, texto = salvar_numero('11987654321', f'p{self.pagador.pk}')  # número da cliente Raquel
+        self.assertFalse(salvou)
+        self.assertIn('Raquel', texto)
+        self.assertFalse(NumeroPagamento.objects.exists())
+
+    def test_numero_extra_de_cliente_cobre_so_as_listas_sem_pagador(self):
+        from financeiro.baixa import buscar_pagador, salvar_numero
+        ListaCanais.objects.filter(pk=self.b.pk).update(pagador=None)
+        self.assertTrue(salvar_numero('5531977776666', f'c{self.cliente.pk}')[0])
+        nome, listas = buscar_pagador(whatsapp='31977776666')
+        self.assertEqual(nome, 'Raquel')
+        self.assertEqual(list(listas), [self.b])
+
+    def test_desvincular_no_cadastro(self):
+        from clientes.models import NumeroPagamento
+        from financeiro.baixa import salvar_numero
+        salvar_numero('5531988887777', f'p{self.pagador.pk}', 'Esposa')
+        n = NumeroPagamento.objects.get()
+        r = self.client.get(reverse('clientes:pagador_editar', args=[self.pagador.pk]))
+        self.assertContains(r, 'Outros números que pagam')
+        self.assertContains(r, 'Esposa')
+        r = self.client.post(reverse('clientes:numero_pagamento_remover', args=[n.pk]))
+        self.assertRedirects(r, reverse('clientes:pagador_editar', args=[self.pagador.pk]))
+        self.assertFalse(NumeroPagamento.objects.exists())
