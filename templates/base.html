@@ -2,7 +2,7 @@
 <html lang="pt-BR"
       x-data="{ dark: localStorage.getItem('iptv-theme') === 'dark', menu: false }"
       :class="{ 'dark': dark }"
-      x-init="$watch('dark', v => { localStorage.setItem('iptv-theme', v ? 'dark' : 'light'); $el.style.backgroundColor = v ? '#0f1513' : ''; $el.style.colorScheme = v ? 'dark' : ''; })">
+      x-init="$watch('dark', v => { localStorage.setItem('iptv-theme', v ? 'dark' : 'light'); $el.style.backgroundColor = v ? '#0c111d' : ''; $el.style.colorScheme = v ? 'dark' : ''; })">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,7 +11,7 @@
     try {
       if (localStorage.getItem('iptv-theme') === 'dark') {
         document.documentElement.classList.add('dark');
-        document.documentElement.style.backgroundColor = '#0f1513';
+        document.documentElement.style.backgroundColor = '#0c111d';
         document.documentElement.style.colorScheme = 'dark';
       }
     } catch (e) {}
@@ -22,88 +22,94 @@
   <style>
     [x-cloak]{display:none!important}
 
-    /* ── Dark mode global overrides ───────────────────────────── */
-    .dark body { background-color:#0f1513; color:#eef3f1; }
+    /* ── Modo escuro (paleta escura do TailAdmin) ─────────────── */
+    .dark body { background-color:#0c111d; color:#e4e7ec; }
 
-    /* Backgrounds */
-    .dark .bg-white          { background-color:#18211e!important; }
-    .dark .bg-slate-50       { background-color:#0f1513!important; }
-    .dark .bg-slate-100      { background-color:#18211e!important; }
-    .dark .bg-slate-200      { background-color:#222d2a!important; }
-    .dark .hover\:bg-slate-50:hover  { background-color:#222d2a!important; }
-    .dark .hover\:bg-slate-100:hover { background-color:#2a3733!important; }
-    .dark .hover\:bg-slate-200:hover { background-color:#31403b!important; }
+    .dark .bg-white          { background-color:#111827!important; }
+    .dark .bg-slate-50       { background-color:#0c111d!important; }
+    .dark .bg-slate-100      { background-color:#1a2231!important; }
+    .dark .bg-slate-200      { background-color:#1d2939!important; }
+    .dark .hover\:bg-slate-50:hover  { background-color:#1a2231!important; }
+    .dark .hover\:bg-slate-100:hover { background-color:#1d2939!important; }
+    .dark .hover\:bg-slate-200:hover { background-color:#283447!important; }
 
-    /* Borders */
-    .dark .border-slate-100  { border-color:#31403b!important; }
-    .dark .border-slate-200  { border-color:#31403b!important; }
-    .dark .border-slate-300  { border-color:#42534d!important; }
-    .dark .divide-slate-50   > * + * { border-color:#26332f!important; }
+    .dark .border-slate-100  { border-color:#1d2939!important; }
+    .dark .border-slate-200  { border-color:#1d2939!important; }
+    .dark .border-slate-300  { border-color:#344054!important; }
+    .dark .divide-slate-50   > * + * { border-color:#1d2939!important; }
+    .dark .divide-slate-100  > * + * { border-color:#1d2939!important; }
+    .dark .divide-slate-200  > * + * { border-color:#1d2939!important; }
 
-    /* Text */
-    .dark .text-slate-800    { color:#eef3f1!important; }
-    .dark .text-slate-700    { color:#dde5e2!important; }
-    .dark .text-slate-600    { color:#c3cfcb!important; }
-    .dark .text-slate-500    { color:#a3b2ad!important; }
-    .dark .text-slate-400    { color:#8fa09a!important; }
+    .dark .text-slate-900, .dark .text-slate-800 { color:#f2f4f7!important; }
+    .dark .text-slate-700    { color:#e4e7ec!important; }
+    .dark .text-slate-600    { color:#d0d5dd!important; }
+    .dark .text-slate-500    { color:#98a2b3!important; }
+    .dark .text-slate-400    { color:#7d889b!important; }
 
-    /* Form controls */
     .dark input:not([type=checkbox]):not([type=radio]),
     .dark select,
     .dark textarea {
-      background-color:#0f1513!important;
-      color:#eef3f1!important;
-      border-color:#42534d!important;
+      background-color:#0c111d!important;
+      color:#e4e7ec!important;
+      border-color:#344054!important;
     }
     .dark input::placeholder,
-    .dark textarea::placeholder { color:#7c8b86!important; }
-    .dark select option        { background-color:#18211e; }
+    .dark textarea::placeholder { color:#667085!important; }
+    .dark select option        { background-color:#111827; }
 
-    /* Backgrounds coloridos */
-    .dark .bg-green-50   { background-color:#052e16!important; }
-    .dark .bg-green-100  { background-color:#14532d!important; }
-    .dark .bg-red-50     { background-color:#3b0707!important; }
-    .dark .bg-red-100    { background-color:#7f1d1d!important; }
-    .dark .bg-yellow-50  { background-color:#2d1f00!important; }
-    .dark .bg-yellow-100 { background-color:#3d2a00!important; }
-    .dark .bg-blue-50    { background-color:#12302a!important; }
-    .dark .bg-blue-100   { background-color:#16372f!important; }
-    .dark .bg-amber-50   { background-color:#2d1f00!important; }
+    .dark .bg-green-50   { background-color:rgba(18,183,106,.12)!important; }
+    .dark .bg-green-100  { background-color:rgba(18,183,106,.2)!important; }
+    .dark .bg-red-50     { background-color:rgba(240,68,56,.12)!important; }
+    .dark .bg-red-100    { background-color:rgba(240,68,56,.2)!important; }
+    .dark .bg-yellow-50, .dark .bg-amber-50 { background-color:rgba(247,144,9,.12)!important; }
+    .dark .bg-yellow-100 { background-color:rgba(247,144,9,.2)!important; }
+    .dark .bg-blue-50    { background-color:rgba(70,95,255,.12)!important; }
+    .dark .bg-blue-100   { background-color:rgba(70,95,255,.2)!important; }
 
-    /* Borders coloridas */
-    .dark .border-green-200  { border-color:#166534!important; }
-    .dark .border-red-200    { border-color:#991b1b!important; }
-    .dark .border-yellow-200 { border-color:#854d0e!important; }
-    .dark .border-yellow-300 { border-color:#a16207!important; }
-    .dark .border-blue-200   { border-color:#1d5c50!important; }
+    .dark .border-green-200  { border-color:#05603a!important; }
+    .dark .border-red-200    { border-color:#912018!important; }
+    .dark .border-yellow-200 { border-color:#93370d!important; }
+    .dark .border-yellow-300 { border-color:#b54708!important; }
+    .dark .border-blue-200   { border-color:#2a31d8!important; }
 
-    /* Textos coloridos — aumentar contraste no dark */
-    .dark .text-green-700 { color:#4ade80!important; }
-    .dark .text-green-600 { color:#86efac!important; }
-    .dark .text-red-700   { color:#f87171!important; }
-    .dark .text-red-600   { color:#fca5a5!important; }
-    .dark .text-red-500   { color:#f87171!important; }
-    .dark .text-yellow-700{ color:#fde047!important; }
-    .dark .text-yellow-600{ color:#fef08a!important; }
-    .dark .text-yellow-800{ color:#fef08a!important; }
-    .dark .text-blue-600  { color:#4fd1bd!important; }
-    .dark .text-blue-700  { color:#7fe0d0!important; }
-    .dark .text-amber-500 { color:#fbbf24!important; }
+    .dark .text-green-700, .dark .text-green-800 { color:#32d583!important; }
+    .dark .text-green-600 { color:#6ce9a6!important; }
+    .dark .text-red-700, .dark .text-red-800 { color:#f97066!important; }
+    .dark .text-red-600   { color:#fda29b!important; }
+    .dark .text-red-500   { color:#f97066!important; }
+    .dark .text-yellow-700, .dark .text-yellow-800 { color:#fdb022!important; }
+    .dark .text-yellow-600{ color:#fec84b!important; }
+    .dark .text-blue-600  { color:#7592ff!important; }
+    .dark .text-blue-700, .dark .text-blue-800 { color:#9cb9ff!important; }
+    .dark .text-amber-500 { color:#fdb022!important; }
 
-    /* Hover em backgrounds coloridos */
-    .dark .hover\:bg-green-100:hover  { background-color:#14532d!important; }
-    .dark .hover\:bg-green-200:hover  { background-color:#166534!important; }
-    .dark .hover\:bg-red-100:hover    { background-color:#7f1d1d!important; }
-    .dark .hover\:bg-blue-100:hover   { background-color:#16372f!important; }
-    .dark .hover\:bg-yellow-100:hover { background-color:#3d2a00!important; }
+    .dark .hover\:bg-green-100:hover  { background-color:rgba(18,183,106,.2)!important; }
+    .dark .hover\:bg-green-200:hover  { background-color:rgba(18,183,106,.28)!important; }
+    .dark .hover\:bg-red-100:hover    { background-color:rgba(240,68,56,.2)!important; }
+    .dark .hover\:bg-blue-100:hover   { background-color:rgba(70,95,255,.2)!important; }
+    .dark .hover\:bg-yellow-100:hover { background-color:rgba(247,144,9,.2)!important; }
 
-    /* Topbar e sidebar no dark */
-    .dark header.bg-white { background-color:#18211e!important; border-color:#31403b!important; }
-    .dark aside { background-color:#0a0f0d!important; }
-    .dark .divide-slate-100 > * + * { border-color:#31403b!important; }
+    /* Menu lateral */
+    .menu-item { display:flex; align-items:center; gap:.75rem; padding:.55rem .75rem; border-radius:.5rem;
+                 font-size:.875rem; font-weight:500; color:#344054; transition:background-color .15s, color .15s; }
+    .menu-item:hover { background:#f2f4f7; }
+    .menu-item svg { width:1.25rem; height:1.25rem; flex-shrink:0; color:#667085; }
+    .menu-item.ativo { background:#ecf3ff; color:#465fff; }
+    .menu-item.ativo svg { color:#465fff; }
+    .menu-sub { display:block; padding:.4rem .75rem; border-radius:.5rem; font-size:.875rem; color:#475467; }
+    .menu-sub:hover { color:#465fff; }
+    .menu-sub.ativo { color:#465fff; background:#ecf3ff; font-weight:500; }
+    .menu-titulo { padding:1.25rem .75rem .25rem; font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; color:#98a2b3; }
+    .dark .menu-item { color:#d0d5dd; }
+    .dark .menu-item:hover { background:rgba(255,255,255,.05); }
+    .dark .menu-item svg { color:#98a2b3; }
+    .dark .menu-item.ativo, .dark .menu-sub.ativo { background:rgba(70,95,255,.12); color:#9cb9ff; }
+    .dark .menu-item.ativo svg { color:#9cb9ff; }
+    .dark .menu-sub { color:#98a2b3; }
+    .contador { margin-left:auto; min-width:1.25rem; padding:0 .4rem; border-radius:9999px; font-size:.7rem; font-weight:600; text-align:center; line-height:1.25rem; }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 antialiased">
+<body class="bg-slate-50 text-slate-800 antialiased">
 
 <div class="flex h-screen overflow-hidden">
 
@@ -111,240 +117,102 @@
   <div @click="menu = false" class="fixed inset-0 z-30 bg-black/50" style="display:none" :style="{ display: menu ? 'block' : 'none' }"></div>
 
   <!-- Sidebar -->
-  <aside class="fixed inset-y-0 left-0 z-40 w-60 bg-slate-900 flex flex-col flex-shrink-0 overflow-y-auto transition-transform lg:static"
+  <aside class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col flex-shrink-0 overflow-y-auto transition-transform lg:static"
          :class="menu ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
-    <!-- Logo -->
-    <div class="px-5 py-4 border-b border-slate-700 flex items-center justify-between">
-      <span class="text-white font-bold text-lg tracking-tight">IPTV Manager</span>
-      <button type="button" @click="menu = false" class="lg:hidden p-1.5 text-slate-300 hover:text-white" aria-label="Fechar menu">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-        </svg>
+    <div class="h-16 px-5 flex items-center justify-between flex-shrink-0">
+      <a href="{% url 'dashboard' %}" class="flex items-center gap-2.5">
+        <span class="h-8 w-8 rounded-lg bg-blue-600 grid place-items-center text-white text-sm font-bold">TV</span>
+        <span class="text-slate-900 font-semibold text-lg">IPTV Manager</span>
+      </a>
+      <button type="button" @click="menu = false" class="lg:hidden p-1.5 text-slate-400 hover:text-slate-700" aria-label="Fechar menu">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
     </div>
 
-    <!-- Nav -->
-    <nav class="flex-1 px-3 py-4 space-y-0.5">
+    <nav class="flex-1 px-4 pb-4 space-y-1">
       {% with path=request.path %}
-
-      <a href="{% url 'dashboard' %}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors
-                {% if path == '/' %}bg-blue-600 text-white{% else %}text-slate-400 hover:bg-slate-800 hover:text-white{% endif %}">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-        </svg>
-        Dashboard
-      </a>
-
-      <a href="{% url 'clientes:lista' %}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors
-                {% if '/clientes/' in path and '/pagadores' not in path %}bg-blue-600 text-white{% else %}text-slate-400 hover:bg-slate-800 hover:text-white{% endif %}">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-        </svg>
-        Clientes
-      </a>
-
-      <a href="{% url 'listas:lista' %}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors
-                {% if '/listas/' in path and '/servidores/' not in path and '/aplicativos/' not in path and '/planos' not in path %}bg-blue-600 text-white{% else %}text-slate-400 hover:bg-slate-800 hover:text-white{% endif %}">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2h-2"/>
-        </svg>
-        Listas de Canais
-      </a>
-
-      <a href="{% url 'financeiro:lista' %}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors
-                {% if '/mensalidades/' in path and '/comprovantes/' not in path %}bg-blue-600 text-white{% else %}text-slate-400 hover:bg-slate-800 hover:text-white{% endif %}">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
-        </svg>
-        Mensalidades
-      </a>
-
-      <a href="{% url 'financeiro:comprovantes' %}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors
-                {% if '/comprovantes/' in path %}bg-blue-600 text-white{% else %}text-slate-400 hover:bg-slate-800 hover:text-white{% endif %}">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-        </svg>
-        Comprovantes
-        {% if comprovantes_aguardando %}<span class="ml-auto px-1.5 py-0.5 text-xs rounded-full bg-yellow-400 text-slate-900">{{ comprovantes_aguardando }}</span>{% endif %}
-      </a>
-
-      <a href="{% url 'relatorios' %}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors
-                {% if '/relatorios/' in path %}bg-blue-600 text-white{% else %}text-slate-400 hover:bg-slate-800 hover:text-white{% endif %}">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-        </svg>
-        Relatórios
-      </a>
-
-      <a href="{% url 'conferencia:painel' %}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors
-                {% if '/conferencia/' in path and '/renovar' not in path %}bg-blue-600 text-white{% else %}text-slate-400 hover:bg-slate-800 hover:text-white{% endif %}">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-        </svg>
-        <span class="flex-1">Conferência</span>
-        {% if conferencia_total %}
-        <span class="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-900 text-xs font-bold">{{ conferencia_total }}</span>
-        {% endif %}
-      </a>
-
-      <a href="{% url 'conferencia:renovar' %}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors
-                {% if '/conferencia/renovar' in path %}bg-blue-600 text-white{% else %}text-slate-400 hover:bg-slate-800 hover:text-white{% endif %}">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-        </svg>
-        Renovar
-      </a>
-
-      <a href="{% url 'listas:filtro_app' %}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors
-                {% if '/listas/filtro/app' in path %}bg-blue-600 text-white{% else %}text-slate-400 hover:bg-slate-800 hover:text-white{% endif %}">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-        </svg>
-        Filtrar por App
-      </a>
-
-      <a href="{% url 'listas:filtro_servidor' %}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors
-                {% if '/listas/filtro/servidor' in path %}bg-blue-600 text-white{% else %}text-slate-400 hover:bg-slate-800 hover:text-white{% endif %}">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/>
-        </svg>
-        Filtrar por DNS
-      </a>
-
-      <div class="pt-3 pb-1">
-        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider px-3">Configurações</p>
+      <p class="menu-titulo">Dia a dia</p>
+      <a href="{% url 'dashboard' %}" class="menu-item {% if path == '/' %}ativo{% endif %}"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span>Painel</span></a>
+      <a href="{% url 'clientes:lista' %}" class="menu-item {% if '/clientes/' in path and '/pagadores' not in path and '/numeros-pagamento' not in path %}ativo{% endif %}"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span>Clientes</span></a>
+      <a href="{% url 'listas:lista' %}" class="menu-item {% if '/listas/' in path and '/servidores' not in path and '/aplicativos' not in path and '/planos' not in path and '/filtro/' not in path %}ativo{% endif %}"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2h-2"/></svg><span>Listas de canais</span></a>
+      <div x-data="{ aberto: {% if '/mensalidades/' in path or '/relatorios/' in path %}true{% else %}false{% endif %} }">
+        <button type="button" @click="aberto = !aberto" class="menu-item w-full {% if '/mensalidades/' in path or '/relatorios/' in path %}ativo{% endif %}"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg><span>Cobranças</span>{% if comprovantes_aguardando %}<span class="contador bg-amber-400 text-slate-900">{{ comprovantes_aguardando }}</span>{% endif %}<svg class="!w-4 !h-4 ml-auto transition-transform" :class="aberto && 'rotate-180'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></button>
+        <div x-show="aberto" x-cloak class="mt-1 ml-8 space-y-0.5">
+          <a href="{% url 'financeiro:lista' %}" class="menu-sub flex items-center {% if '/mensalidades/' in path and '/comprovantes/' not in path %}ativo{% endif %}">Mensalidades</a>
+          <a href="{% url 'financeiro:comprovantes' %}" class="menu-sub flex items-center {% if '/comprovantes/' in path %}ativo{% endif %}">Comprovantes{% if comprovantes_aguardando %}<span class="contador bg-amber-400 text-slate-900">{{ comprovantes_aguardando }}</span>{% endif %}</a>
+          <a href="{% url 'relatorios' %}" class="menu-sub flex items-center {% if '/relatorios/' in path %}ativo{% endif %}">Relatórios</a>
+        </div>
+      </div>
+      <div x-data="{ aberto: {% if '/conferencia/' in path or '/listas/filtro/' in path %}true{% else %}false{% endif %} }">
+        <button type="button" @click="aberto = !aberto" class="menu-item w-full {% if '/conferencia/' in path or '/listas/filtro/' in path %}ativo{% endif %}"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg><span>Painéis IPTV</span>{% if conferencia_total %}<span class="contador bg-red-500 text-white">{{ conferencia_total }}</span>{% endif %}<svg class="!w-4 !h-4 ml-auto transition-transform" :class="aberto && 'rotate-180'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></button>
+        <div x-show="aberto" x-cloak class="mt-1 ml-8 space-y-0.5">
+          <a href="{% url 'conferencia:painel' %}" class="menu-sub flex items-center {% if '/conferencia/' in path and '/renovar' not in path %}ativo{% endif %}">Conferência{% if conferencia_total %}<span class="contador bg-red-500 text-white">{{ conferencia_total }}</span>{% endif %}</a>
+          <a href="{% url 'conferencia:renovar' %}" class="menu-sub flex items-center {% if '/conferencia/renovar' in path %}ativo{% endif %}">Renovar</a>
+          <a href="{% url 'listas:filtro_app' %}" class="menu-sub flex items-center {% if '/listas/filtro/app' in path %}ativo{% endif %}">Filtrar por app</a>
+          <a href="{% url 'listas:filtro_servidor' %}" class="menu-sub flex items-center {% if '/listas/filtro/servidor' in path %}ativo{% endif %}">Filtrar por DNS</a>
+        </div>
       </div>
 
-      <a href="{% url 'clientes:pagadores' %}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors
-                {% if '/clientes/pagadores' in path %}bg-blue-600 text-white{% else %}text-slate-400 hover:bg-slate-800 hover:text-white{% endif %}">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-        </svg>
-        Pagadores
-      </a>
-
-      <a href="{% url 'listas:servidores' %}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors
-                {% if '/listas/servidores' in path %}bg-blue-600 text-white{% else %}text-slate-400 hover:bg-slate-800 hover:text-white{% endif %}">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/>
-        </svg>
-        Servidores
-      </a>
-
-      <a href="{% url 'listas:aplicativos' %}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors
-                {% if '/listas/aplicativos' in path %}bg-blue-600 text-white{% else %}text-slate-400 hover:bg-slate-800 hover:text-white{% endif %}">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-        </svg>
-        Aplicativos
-      </a>
-
-      <a href="{% url 'listas:planos' %}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors
-                {% if '/listas/planos' in path %}bg-blue-600 text-white{% else %}text-slate-400 hover:bg-slate-800 hover:text-white{% endif %}">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
-        </svg>
-        Planos
-      </a>
-
-      <a href="{% url 'configurar_mensagens' %}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors
-                {% if '/configuracoes/mensagens' in path %}bg-blue-600 text-white{% else %}text-slate-400 hover:bg-slate-800 hover:text-white{% endif %}">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
-        </svg>
-        Mensagens WhatsApp
-      </a>
-
-      {% if request.user.is_superuser %}
-      <a href="{% url 'usuarios:lista' %}"
-         class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors
-                {% if '/usuarios/' in path %}bg-blue-600 text-white{% else %}text-slate-400 hover:bg-slate-800 hover:text-white{% endif %}">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
-        </svg>
-        Usuários
-      </a>
-      {% endif %}
-
+      <p class="menu-titulo">Configurações</p>
+      <div x-data="{ aberto: {% if '/clientes/pagadores' in path or '/listas/servidores' in path or '/listas/aplicativos' in path or '/listas/planos' in path or '/configuracoes/' in path or '/usuarios/' in path %}true{% else %}false{% endif %} }">
+        <button type="button" @click="aberto = !aberto" class="menu-item w-full {% if '/clientes/pagadores' in path or '/listas/servidores' in path or '/listas/aplicativos' in path or '/listas/planos' in path or '/configuracoes/' in path or '/usuarios/' in path %}ativo{% endif %}"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065zM15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span>Cadastros</span><svg class="!w-4 !h-4 ml-auto transition-transform" :class="aberto && 'rotate-180'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></button>
+        <div x-show="aberto" x-cloak class="mt-1 ml-8 space-y-0.5">
+          <a href="{% url 'clientes:pagadores' %}" class="menu-sub flex items-center {% if '/clientes/pagadores' in path %}ativo{% endif %}">Pagadores</a>
+          <a href="{% url 'listas:servidores' %}" class="menu-sub flex items-center {% if '/listas/servidores' in path %}ativo{% endif %}">Servidores</a>
+          <a href="{% url 'listas:aplicativos' %}" class="menu-sub flex items-center {% if '/listas/aplicativos' in path %}ativo{% endif %}">Aplicativos</a>
+          <a href="{% url 'listas:planos' %}" class="menu-sub flex items-center {% if '/listas/planos' in path %}ativo{% endif %}">Planos</a>
+          <a href="{% url 'configurar_mensagens' %}" class="menu-sub flex items-center {% if '/configuracoes/mensagens' in path %}ativo{% endif %}">Mensagens WhatsApp</a>
+          {% if request.user.is_superuser %}
+          <a href="{% url 'usuarios:lista' %}" class="menu-sub flex items-center {% if '/usuarios/' in path %}ativo{% endif %}">Usuários</a>
+          {% endif %}
+        </div>
+      </div>
       {% endwith %}
     </nav>
-
-    <!-- Usuário logado -->
-    <div class="px-3 py-3 border-t border-slate-700">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-          {{ request.user.username|first|upper }}
-        </div>
-        <div class="flex-1 min-w-0">
-          <p class="text-xs font-medium text-white truncate">{{ request.user.username }}</p>
-        </div>
-        <form method="post" action="{% url 'logout' %}">
-          {% csrf_token %}
-          <button type="submit" class="text-slate-500 hover:text-white transition" title="Sair">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-            </svg>
-          </button>
-        </form>
-      </div>
-    </div>
   </aside>
 
   <!-- Conteúdo principal -->
   <main class="flex-1 min-w-0 flex flex-col overflow-hidden">
     <!-- Topbar -->
-    <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 flex-shrink-0">
-      <div class="flex items-center gap-2 min-w-0">
-        <button type="button" @click="menu = true" class="lg:hidden p-1.5 -ml-1.5 rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Abrir menu">
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-          </svg>
+    <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center gap-3 flex-shrink-0">
+      <button type="button" @click="menu = true" class="lg:hidden h-10 w-10 grid place-items-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100" aria-label="Abrir menu">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <form method="get" action="{% url 'busca_global' %}" class="hidden sm:block flex-1 max-w-md">
+        <div class="relative">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" name="q" placeholder="Buscar cliente, lista, usuário do painel ou WhatsApp…" value="{% if request.path == '/busca/' %}{{ request.GET.q }}{% endif %}"
+                 class="h-11 w-full pl-10 pr-4 text-sm bg-transparent border border-slate-200 rounded-lg placeholder:text-slate-400 focus:outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-600/10" />
+        </div>
+      </form>
+      <div class="ml-auto flex items-center gap-3">
+        <button @click="dark = !dark" class="h-10 w-10 grid place-items-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-100 transition" :title="dark ? 'Modo claro' : 'Modo escuro'">
+          <svg x-show="!dark" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          <svg x-show="dark" x-cloak class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
         </button>
-        <h1 class="text-base font-semibold text-slate-800 truncate">{% block page_title %}Dashboard{% endblock %}</h1>
-      </div>
-      <div class="flex items-center gap-3">
-        <!-- Busca global -->
-        <form method="get" action="{% url 'busca_global' %}" class="hidden sm:flex items-center">
-          <div class="relative">
-            <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-            </svg>
-            <input type="text" name="q" placeholder="Buscar..." value="{% if request.path == '/busca/' %}{{ request.GET.q }}{% endif %}"
-                   class="pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 w-44" />
+        <div x-data="{ conta: false }" class="relative">
+          <button type="button" @click="conta = !conta" class="flex items-center gap-2">
+            <span class="h-10 w-10 rounded-full bg-blue-100 text-blue-700 grid place-items-center font-semibold">{{ request.user.username|first|upper }}</span>
+            <span class="hidden sm:block text-sm font-medium text-slate-700">{{ request.user.username }}</span>
+            <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div x-show="conta" x-cloak @click.outside="conta = false" class="absolute right-0 z-50 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+              <button type="submit" class="w-full text-left rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">Sair</button>
+            </form>
           </div>
-        </form>
-        {% block header_actions %}{% endblock %}
-        <!-- Botão dark mode -->
-        <button @click="dark = !dark"
-                class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition"
-                :title="dark ? 'Modo claro' : 'Modo escuro'">
-          <svg x-show="!dark" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
-          </svg>
-          <svg x-show="dark" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" x-cloak>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
-          </svg>
-        </button>
+        </div>
       </div>
     </header>
 
+    <!-- Título e ações da página -->
+    <div class="px-4 sm:px-6 pt-5 flex flex-wrap items-center justify-between gap-3 flex-shrink-0">
+      <h1 class="text-xl font-semibold text-slate-900 truncate">{% block page_title %}Painel{% endblock %}</h1>
+      <div class="flex flex-wrap items-center gap-2">{% block header_actions %}{% endblock %}</div>
+    </div>
+
     <!-- Conteúdo -->
-    <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+    <div class="flex-1 overflow-y-auto px-4 sm:px-6 pt-4 pb-6">
       {% if messages %}
       <div class="mb-4 space-y-2">
         {% for message in messages %}

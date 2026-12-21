@@ -1,26 +1,29 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    // As telas usam slate e blue: trocar a paleta aqui muda o visual de todas de uma vez.
+    // Visual no padrão TailAdmin. As telas usam slate e blue: trocar a paleta aqui
+    // muda todas de uma vez (slate = cinzas do TailAdmin, blue = azul "brand").
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+            sans: ['Outfit', 'system-ui', 'sans-serif'],
             mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
           },
           colors: {
             slate: {
-              50: '#f8faf9', 100: '#f3f5f4', 200: '#d5dcd9', 300: '#bcc7c3', 400: '#7c8b86',
-              500: '#55635f', 600: '#46544f', 700: '#333f3b', 800: '#15201d', 900: '#14211e',
+              50: '#f9fafb', 100: '#f2f4f7', 200: '#e4e7ec', 300: '#d0d5dd', 400: '#98a2b3',
+              500: '#667085', 600: '#475467', 700: '#344054', 800: '#1d2939', 900: '#101828', 950: '#0c111d',
             },
             blue: {
-              50: '#e8f6f3', 100: '#d9efea', 200: '#b3ded5', 300: '#7fc9bb', 400: '#3fb5a3',
-              500: '#139a88', 600: '#0b6b5f', 700: '#085a50', 800: '#06463e', 900: '#053730',
+              50: '#ecf3ff', 100: '#dde9ff', 200: '#c2d6ff', 300: '#9cb9ff', 400: '#7592ff',
+              500: '#5b70ff', 600: '#465fff', 700: '#3641f5', 800: '#2a31d8', 900: '#252dae',
             },
           },
+          borderRadius: { xl: '0.875rem', '2xl': '1rem' },
+          boxShadow: { sm: '0px 1px 2px 0px rgba(16,24,40,0.05)' },
         },
       },
     }
