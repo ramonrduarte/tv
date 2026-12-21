@@ -175,10 +175,6 @@ w.add(http("Baixa Arquivo", [-100, 0], "GET", "{{ $json.anexo.url }}", file_out=
            on_error="continueErrorOutput"))
 w.link("Tem Etiqueta?", "Baixa Arquivo")
 
-w.add({"name": "SHA-256", "type": "n8n-nodes-base.crypto", "typeVersion": 1, "position": [120, -80],
-       "parameters": {"action": "hash", "type": "SHA256", "binaryData": True,
-                      "binaryPropertyName": "data", "dataPropertyName": "arquivo_hash", "encoding": "hex"}})
-w.link("Baixa Arquivo", "SHA-256", 0)
 
 SCHEMA = {
     "type": "object",
@@ -220,7 +216,9 @@ PROMPT = (
     "- confianca: baixa se o arquivo estiver ilegível, cortado ou parecer editado; explique em observacao."
 )
 
-w.add(code("Monta Pedido IA", [340, -80], r"""
+# O hash é calculado aqui: o nó Crypto do n8n descarta o arquivo depois de calcular.
+w.add(code("Monta Pedido IA", [200, -80], r"""
+const crypto = require('crypto');
 const SCHEMA = """ + json.dumps(SCHEMA, ensure_ascii=False) + r""";
 const PROMPT = """ + json.dumps(PROMPT, ensure_ascii=False) + r""";
 const cfg = $('Config').first().json;
@@ -241,10 +239,10 @@ for (let i = 0; i < $input.all().length; i++) {
   } else {
     continue;
   }
-  const origem = $('Tem Etiqueta?').itemMatching(i).json;  // o HTTP trocou o json pelo arquivo
+  const origem = $('Tem Etiqueta?').itemMatching(i).json;
   saida.push({ pairedItem: { item: i }, json: {
     ...origem,
-    arquivo_hash: item.json.arquivo_hash,
+    arquivo_hash: crypto.createHash('sha256').update(buf).digest('hex'),
     formato: bloco.type === 'input_file' ? 'pdf' : 'imagem',
     pedido: {
       model: cfg.modelo,
@@ -255,7 +253,7 @@ for (let i = 0; i < $input.all().length; i++) {
 }
 return saida;
 """))
-w.link("SHA-256", "Monta Pedido IA")
+w.link("Baixa Arquivo", "Monta Pedido IA", 0)
 
 w.add(http("IA lê comprovante", [560, -80], "POST", "https://api.openai.com/v1/responses",
            body="$json.pedido", cred="OpenAi account", on_error="continueErrorOutput"))
