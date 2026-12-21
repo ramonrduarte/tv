@@ -15,4 +15,7 @@ urlpatterns = [
     # Novos: pagamento por valor (cobre múltiplas listas/meses automaticamente)
     path('pendencias/', views.PendenciasView.as_view(), name='pendencias'),
     path('pagamento-avulso/', views.PagamentoAvulsoView.as_view(), name='pagamento_avulso'),
+
+    # Comprovante lido pelo n8n (Chatwoot): guarda, confere e dá baixa
+    path('comprovantes/', views.ComprovanteView.as_view(), name='comprovantes'),
 ]

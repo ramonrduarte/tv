@@ -89,3 +89,36 @@ class PagamentoAvulsoSerializer(serializers.Serializer):
         if data.get('valor', 0) <= 0:
             raise serializers.ValidationError('O valor deve ser maior que zero.')
         return data
+
+
+class ComprovanteSerializer(serializers.Serializer):
+    """Comprovante lido pelo n8n. Só valor e data importam para a baixa; o resto ajuda a conferir."""
+    whatsapp = serializers.CharField(required=False, allow_blank=True, max_length=30)
+    contato_nome = serializers.CharField(required=False, allow_blank=True, max_length=200)
+    conversa_id = serializers.CharField(required=False, allow_blank=True, allow_null=True, max_length=50)
+    mensagem_id = serializers.CharField(required=False, allow_blank=True, allow_null=True, max_length=50)
+    anexo_url = serializers.URLField(required=False, allow_blank=True, max_length=1000)
+    arquivo_hash = serializers.RegexField(r'^[0-9a-fA-F]{64}$', required=False, allow_blank=True, allow_null=True)
+    valor = serializers.DecimalField(max_digits=10, decimal_places=2, required=False, allow_null=True)
+    data_pagamento = serializers.DateField(required=False, allow_null=True)
+    id_transacao = serializers.CharField(required=False, allow_blank=True, allow_null=True, max_length=100)
+    tipo = serializers.CharField(required=False, allow_blank=True, allow_null=True, max_length=30, default='')
+    pagador_nome = serializers.CharField(required=False, allow_blank=True, allow_null=True, max_length=200, default='')
+    pagador_documento = serializers.CharField(required=False, allow_blank=True, allow_null=True, max_length=30, default='')
+    recebedor_nome = serializers.CharField(required=False, allow_blank=True, allow_null=True, max_length=200, default='')
+    recebedor_documento = serializers.CharField(required=False, allow_blank=True, allow_null=True, max_length=30, default='')
+    recebedor_chave = serializers.CharField(required=False, allow_blank=True, allow_null=True, max_length=200, default='')
+    banco = serializers.CharField(required=False, allow_blank=True, allow_null=True, max_length=100, default='')
+    dados_extraidos = serializers.JSONField(required=False, default=dict)
+
+    def validate(self, data):
+        # O modelo de IA manda null em campo que não achou: vira texto vazio.
+        for campo in ('tipo', 'pagador_nome', 'pagador_documento', 'recebedor_nome',
+                      'recebedor_documento', 'recebedor_chave', 'banco'):
+            if data.get(campo) is None:
+                data[campo] = ''
+        if data.get('arquivo_hash'):
+            data['arquivo_hash'] = data['arquivo_hash'].lower()
+        if not data.get('whatsapp') and not data.get('mensagem_id'):
+            raise serializers.ValidationError('Informe whatsapp ou mensagem_id.')
+        return data

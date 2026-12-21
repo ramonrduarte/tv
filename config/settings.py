@@ -62,6 +62,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'conferencia.context_processors.divergencias',
+                'financeiro.context_processors.comprovantes',
             ],
         },
     },
@@ -131,6 +132,20 @@ WWPANEL_API_TOKEN = env('WWPANEL_API_TOKEN', default='')
 
 # Token da API do revendedor do BIT (começa com bit_), usado só para consultar os acessos
 BIT_API_TOKEN = env('BIT_API_TOKEN', default='')
+
+# Comprovantes recebidos pelo WhatsApp (Chatwoot → n8n → /api/v1/comprovantes/)
+# Com False (padrão), todo comprovante espera aprovação na tela Comprovantes.
+# Com True, dá baixa sozinho quando tudo confere (valor fecha exato, recebedor certo, data recente).
+COMPROVANTE_BAIXA_AUTOMATICA = env.bool('COMPROVANTE_BAIXA_AUTOMATICA', default=False)
+# Nomes, CPF/CNPJ ou chaves Pix de quem recebe, separados por vírgula. Vazio = não confere o recebedor
+# (e aí nunca há baixa automática).
+COMPROVANTE_RECEBEDORES = [
+    v.strip() for v in env('COMPROVANTE_RECEBEDORES', default='').split(',') if v.strip()
+]
+# Comprovantes com data mais antiga que isso (em dias) vão para conferência.
+COMPROVANTE_DIAS_MAX = env.int('COMPROVANTE_DIAS_MAX', default=5)
+# Endereço público do sistema, para o link da tela de conferência na nota do Chatwoot.
+URL_PUBLICA = env('URL_PUBLICA', default='https://tv.rdmon.com')
 
 # Segurança extra em produção (quando atrás de proxy reverso como Nginx/Traefik)
 if not DEBUG:

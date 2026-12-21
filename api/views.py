@@ -8,10 +8,12 @@ from django.utils import timezone
 from clientes.models import Cliente, Pagador
 from listas.models import ListaCanais
 from financeiro.models import Mensalidade
+from financeiro.baixa import aplicar_baixa, buscar_pagador, mesmo_numero, planejar_baixa, so_digitos
+from financeiro import comprovantes
 from .serializers import (
     ClienteSerializer, ListaCanaisResumoSerializer,
     MensalidadeSerializer, RegistrarPagamentoSerializer,
-    PagamentoAvulsoSerializer,
+    PagamentoAvulsoSerializer, ComprovanteSerializer,
 )
 
 
@@ -24,51 +26,12 @@ class WhatsAppTokenPermission:
 
 
 def _normalizar_whatsapp(numero):
-    return ''.join(filter(str.isdigit, numero or ''))
+    return so_digitos(numero)
 
 
 def _buscar_pagador(whatsapp=None, nome=None):
-    """
-    Identifica quem está pagando e retorna suas listas ativas.
-
-    Busca em ordem:
-    1. Tabela Pagador (por whatsapp ou nome)
-    2. Tabela Cliente (para quem paga as próprias listas)
-
-    Retorna (nome_exibicao, listas_queryset) ou (None, None) se não encontrado.
-    """
-    if whatsapp:
-        numero = _normalizar_whatsapp(whatsapp)
-        # Procura no cadastro de Pagadores
-        for p in Pagador.objects.all():
-            p_num = _normalizar_whatsapp(p.whatsapp)
-            if p_num and (p_num == numero or p_num.endswith(numero) or numero.endswith(p_num)):
-                listas = ListaCanais.objects.filter(ativa=True, pagador=p)
-                return p.nome, listas
-
-        # Procura no cadastro de Clientes (listas sem pagador separado)
-        for c in Cliente.objects.filter(ativo=True):
-            c_num = _normalizar_whatsapp(c.whatsapp)
-            if c_num and (c_num == numero or c_num.endswith(numero) or numero.endswith(c_num)):
-                listas = ListaCanais.objects.filter(ativa=True, cliente=c, pagador__isnull=True)
-                return c.nome, listas
-
-    if nome:
-        nome_q = nome.strip()
-        # Tenta exato primeiro (case-insensitive), depois parcial
-        p = (Pagador.objects.filter(nome__iexact=nome_q).first()
-             or Pagador.objects.filter(nome__icontains=nome_q).first())
-        if p:
-            listas = ListaCanais.objects.filter(ativa=True, pagador=p)
-            return p.nome, listas
-
-        c = (Cliente.objects.filter(nome__iexact=nome_q, ativo=True).first()
-             or Cliente.objects.filter(nome__icontains=nome_q, ativo=True).first())
-        if c:
-            listas = ListaCanais.objects.filter(ativa=True, cliente=c, pagador__isnull=True)
-            return c.nome, listas
-
-    return None, None
+    """Ver financeiro.baixa.buscar_pagador (aceita número com ou sem o nono dígito)."""
+    return buscar_pagador(whatsapp=whatsapp, nome=nome)
 
 
 # ---------------------------------------------------------------------------
@@ -87,13 +50,9 @@ class ClientePorWhatsAppView(APIView):
         if not whatsapp:
             return Response({'erro': 'Parâmetro whatsapp é obrigatório'}, status=status.HTTP_400_BAD_REQUEST)
 
-        numero = _normalizar_whatsapp(whatsapp)
-        encontrado = None
-        for c in Cliente.objects.filter(ativo=True):
-            num = _normalizar_whatsapp(c.whatsapp)
-            if num and (num == numero or num.endswith(numero) or numero.endswith(num)):
-                encontrado = c
-                break
+        encontrado = next(
+            (c for c in Cliente.objects.filter(ativo=True) if mesmo_numero(c.whatsapp, whatsapp)), None
+        )
 
         if not encontrado:
             return Response({'erro': 'Cliente não encontrado'}, status=status.HTTP_404_NOT_FOUND)
@@ -114,13 +73,9 @@ class ListasPorWhatsAppView(APIView):
         if not whatsapp:
             return Response({'erro': 'Parâmetro whatsapp é obrigatório'}, status=status.HTTP_400_BAD_REQUEST)
 
-        numero = _normalizar_whatsapp(whatsapp)
-        encontrado = None
-        for c in Cliente.objects.filter(ativo=True):
-            num = _normalizar_whatsapp(c.whatsapp)
-            if num and (num == numero or num.endswith(numero) or numero.endswith(num)):
-                encontrado = c
-                break
+        encontrado = next(
+            (c for c in Cliente.objects.filter(ativo=True) if mesmo_numero(c.whatsapp, whatsapp)), None
+        )
 
         if not encontrado:
             return Response({'erro': 'Cliente não encontrado'}, status=status.HTTP_404_NOT_FOUND)
@@ -193,13 +148,9 @@ class StatusMensalidadesView(APIView):
         if not whatsapp:
             return Response({'erro': 'Parâmetro whatsapp é obrigatório'}, status=status.HTTP_400_BAD_REQUEST)
 
-        numero = _normalizar_whatsapp(whatsapp)
-        encontrado = None
-        for c in Cliente.objects.filter(ativo=True):
-            num = _normalizar_whatsapp(c.whatsapp)
-            if num and (num == numero or num.endswith(numero) or numero.endswith(num)):
-                encontrado = c
-                break
+        encontrado = next(
+            (c for c in Cliente.objects.filter(ativo=True) if mesmo_numero(c.whatsapp, whatsapp)), None
+        )
 
         if not encontrado:
             return Response({'erro': 'Cliente não encontrado'}, status=status.HTTP_404_NOT_FOUND)
@@ -310,76 +261,19 @@ class PagamentoAvulsoView(APIView):
         if not nome_exibicao:
             return Response({'erro': 'Pagador não encontrado'}, status=status.HTTP_404_NOT_FOUND)
 
-        # Mensalidades pendentes/atrasadas, mais antigas primeiro
-        mensalidades_pendentes = list(
-            Mensalidade.objects
-            .filter(lista__in=listas, status__in=['pendente', 'atrasado'])
-            .select_related('lista__cliente')
-            .order_by('vencimento')
-        )
+        plano = planejar_baixa(listas, valor_enviado)
 
-        if not mensalidades_pendentes:
+        if not plano.a_pagar and not plano.restantes:
+            # Sem nada em aberto não adianta meses (mesmo comportamento de antes).
             return Response({
                 'pagador': nome_exibicao,
                 'aviso': 'Nenhuma mensalidade pendente encontrada.',
                 'valor_enviado': str(valor_enviado),
             }, status=status.HTTP_200_OK)
 
-        # Distribui o valor pelas mensalidades existentes (mais antiga primeiro)
-        pagas = []
-        saldo = valor_enviado
-
-        for m in mensalidades_pendentes:
-            if saldo < m.valor:
-                break
-            m.status = 'pago'
-            m.data_pagamento = data_pagamento
-            if notas:
-                m.notas = notas
-            m.save()
-            saldo -= m.valor
-            pagas.append(m)
-
-        # Se ainda sobra saldo, gera mensalidades futuras e paga
-        if saldo > 0:
-            from listas.models import add_one_month
-
-            for lista in listas:
-                if not lista.data_ativacao:
-                    continue
-                while saldo >= lista.valor_mensalidade and lista.valor_mensalidade > 0:
-                    # Próximo vencimento desta lista
-                    ultima_desta = (
-                        Mensalidade.objects
-                        .filter(lista=lista)
-                        .order_by('-vencimento')
-                        .first()
-                    )
-                    if ultima_desta:
-                        proximo_venc = add_one_month(ultima_desta.vencimento)
-                    else:
-                        proximo_venc = lista.data_ativacao
-
-                    # Evita duplicata
-                    if Mensalidade.objects.filter(lista=lista, vencimento=proximo_venc).exists():
-                        break
-
-                    nova = Mensalidade.objects.create(
-                        lista=lista,
-                        valor=lista.valor_mensalidade,
-                        vencimento=proximo_venc,
-                        referencia=proximo_venc.strftime('%Y-%m'),
-                        status='pago',
-                        data_pagamento=data_pagamento,
-                        notas=notas or '',
-                    )
-                    saldo -= lista.valor_mensalidade
-                    pagas.append(nova)
-
-        # Mensalidades que ainda ficaram pendentes
-        ids_pagos = {m.id for m in pagas}
-        ainda_pendentes = [m for m in mensalidades_pendentes if m.id not in ids_pagos]
-
+        pagas = aplicar_baixa(plano, data_pagamento, notas=notas)
+        saldo = plano.saldo
+        ainda_pendentes = plano.restantes
         total_pago = valor_enviado - saldo
 
         resposta = {
@@ -389,9 +283,13 @@ class PagamentoAvulsoView(APIView):
             'mensalidades_pagas': MensalidadeSerializer(pagas, many=True).data,
         }
 
-        if saldo > 0:
+        if saldo > 0 and not ainda_pendentes:
             resposta['troco'] = str(saldo)
             resposta['aviso'] = f'Valor enviado excede o total. Troco: R$ {saldo}'
+        elif saldo > 0:
+            resposta['saldo_nao_aplicado'] = str(saldo)
+            resposta['aviso'] = (f'R$ {saldo} não cobre a próxima mensalidade em aberto '
+                                 f'e não foi aplicado.')
 
         if ainda_pendentes:
             total_restante = sum(m.valor for m in ainda_pendentes)
@@ -401,3 +299,51 @@ class PagamentoAvulsoView(APIView):
             ).data
 
         return Response(resposta, status=status.HTTP_200_OK)
+
+
+# ---------------------------------------------------------------------------
+# Comprovantes recebidos pelo WhatsApp (n8n)
+# ---------------------------------------------------------------------------
+
+class ComprovanteView(APIView):
+    """
+    Recebe um comprovante já lido pelo n8n, guarda, confere e (se permitido) dá baixa.
+    O mesmo comprovante (mesma mensagem, mesmo ID de transação ou mesmo arquivo)
+    nunca dá baixa duas vezes.
+
+    POST /api/v1/comprovantes/
+    {
+      "whatsapp": "5511999999999", "contato_nome": "Fulano",
+      "conversa_id": 123, "mensagem_id": 456,
+      "anexo_url": "https://...", "arquivo_hash": "<sha256>",
+      "valor": 35.00, "data_pagamento": "2026-12-20",
+      "id_transacao": "E000...", "tipo": "pix",
+      "pagador_nome": "...", "pagador_documento": "...",
+      "recebedor_nome": "...", "recebedor_documento": "...", "recebedor_chave": "...",
+      "banco": "...", "dados_extraidos": {...leitura completa...}
+    }
+    Resposta: {"id", "status", "novo", "pagador_identificado", "mensalidades", "nota"}
+    A "nota" é o texto para a nota privada na conversa.
+    """
+    permission_classes = []
+
+    def post(self, request):
+        if not WhatsAppTokenPermission().has_permission(request):
+            return Response({'erro': 'Token inválido'}, status=status.HTTP_403_FORBIDDEN)
+
+        serializer = ComprovanteSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        c, novo, nota = comprovantes.registrar(serializer.validated_data)
+        return Response({
+            'id': c.pk,
+            'status': c.status,
+            'novo': novo,
+            'pagador_identificado': c.pagador_identificado,
+            'motivo': c.motivo,
+            'mensalidades': MensalidadeSerializer(
+                c.mensalidades.select_related('lista__cliente', 'lista__pagador'), many=True
+            ).data,
+            'nota': nota,
+        }, status=status.HTTP_201_CREATED if novo else status.HTTP_200_OK)

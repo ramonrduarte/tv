@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load clientes_extras %}
+{% block title %}Comprovantes — IPTV Manager{% endblock %}
+{% block page_title %}Comprovantes recebidos{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'financeiro:lista' %}"
+   class="px-3 py-1.5 text-xs font-medium bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg transition">
+  Mensalidades
+</a>
+{% endblock %}
+
+{% block content %}
+<p class="text-sm text-slate-500 mb-4">Comprovantes enviados pelo WhatsApp e lidos pelo n8n. O mesmo comprovante nunca dá baixa duas vezes.</p>
+
+<div class="flex flex-wrap gap-2 mb-4">
+  {% for val, label in status_choices %}
+  <a href="?status={{ val }}"
+     class="px-3 py-1.5 text-sm rounded-lg border transition {% if status_filtro == val %}bg-blue-600 text-white border-blue-600{% else %}bg-white border-slate-200 text-slate-700 hover:bg-slate-50{% endif %}">
+    {{ label }} <span class="opacity-70">({{ contagem|get_item:val|default:0 }})</span>
+  </a>
+  {% endfor %}
+  <a href="?status=" class="px-3 py-1.5 text-sm rounded-lg border transition {% if not status_filtro %}bg-blue-600 text-white border-blue-600{% else %}bg-white border-slate-200 text-slate-700 hover:bg-slate-50{% endif %}">Todos</a>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-slate-500 text-left">
+      <tr>
+        <th class="px-4 py-2 font-medium">Recebido</th>
+        <th class="px-4 py-2 font-medium">Contato</th>
+        <th class="px-4 py-2 font-medium">Pagador no sistema</th>
+        <th class="px-4 py-2 font-medium text-right">Valor</th>
+        <th class="px-4 py-2 font-medium">Data</th>
+        <th class="px-4 py-2 font-medium">Situação</th>
+        <th class="px-4 py-2 font-medium">Motivo</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for c in comprovantes %}
+      <tr class="hover:bg-slate-50 cursor-pointer" onclick="location.href='{% url 'financeiro:comprovante' c.pk %}'">
+        <td class="px-4 py-2 whitespace-nowrap">{{ c.criado_em|date:"d/m H:i" }}</td>
+        <td class="px-4 py-2">{{ c.contato_nome|default:c.whatsapp }}</td>
+        <td class="px-4 py-2">{{ c.pagador_identificado|default:"—" }}</td>
+        <td class="px-4 py-2 text-right whitespace-nowrap">{% if c.valor is not None %}R$ {{ c.valor }}{% else %}—{% endif %}</td>
+        <td class="px-4 py-2 whitespace-nowrap">{{ c.data_pagamento|date:"d/m/Y"|default:"—" }}</td>
+        <td class="px-4 py-2">
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium
+            {% if c.status == 'baixado' %}bg-green-100 text-green-700{% elif c.status == 'rejeitado' %}bg-slate-100 text-slate-600{% else %}bg-yellow-100 text-yellow-800{% endif %}">
+            {{ c.get_status_display }}
+          </span>
+        </td>
+        <td class="px-4 py-2 text-slate-500 max-w-md truncate" title="{{ c.motivo }}">{{ c.motivo|linebreaksbr|striptags|truncatechars:90 }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">Nenhum comprovante aqui.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

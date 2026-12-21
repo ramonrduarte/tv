@@ -12,4 +12,6 @@ urlpatterns = [
     path('pagar-lote/', views.pagar_lote, name='pagar_lote'),
     path('exportar/', views.exportar_csv, name='exportar_csv'),
     path('visao-geral/', views.visao_geral, name='visao_geral'),
+    path('comprovantes/', views.comprovantes_lista, name='comprovantes'),
+    path('comprovantes/<int:pk>/', views.comprovante_detalhe, name='comprovante'),
 ]

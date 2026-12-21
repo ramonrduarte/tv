@@ -241,3 +241,63 @@ def exportar_csv(request):
                 m.data_pagamento.strftime('%d/%m/%Y') if m.data_pagamento else '',
             ])
     return response
+
+
+# ---------------------------------------------------------------------------
+# Comprovantes recebidos pelo WhatsApp
+# ---------------------------------------------------------------------------
+
+@login_required
+def comprovantes_lista(request):
+    from .models import Comprovante
+    status = request.GET.get('status', 'aguardando')
+    qs = Comprovante.objects.all()
+    if status:
+        qs = qs.filter(status=status)
+    return render(request, 'financeiro/comprovantes.html', {
+        'comprovantes': qs[:200],
+        'status_filtro': status,
+        'status_choices': Comprovante.STATUS_CHOICES,
+        'contagem': {s: Comprovante.objects.filter(status=s).count() for s, _ in Comprovante.STATUS_CHOICES},
+    })
+
+
+@login_required
+def comprovante_detalhe(request, pk):
+    from .models import Comprovante
+    from . import comprovantes as svc
+    from .baixa import mensalidades_em_aberto
+
+    c = get_object_or_404(Comprovante, pk=pk)
+    nome_alt = (request.POST.get('nome') or request.GET.get('nome') or '').strip() or None
+
+    if request.method == 'POST' and c.status == 'aguardando':
+        acao = request.POST.get('acao')
+        if acao == 'aprovar':
+            ids = request.POST.getlist('mensalidades')
+            futuras = request.POST.get('futuras') == '1'
+            if not ids and not futuras:
+                messages.warning(request, 'Marque ao menos uma mensalidade para dar baixa.')
+            else:
+                pagas = svc.aprovar(c, request.user, ids, incluir_futuras=futuras, nome_alternativo=nome_alt)
+                messages.success(request, f'Baixa feita em {len(pagas)} mensalidade(s).')
+                return redirect('financeiro:comprovantes')
+        elif acao == 'rejeitar':
+            svc.rejeitar(c, request.user, request.POST.get('motivo', '').strip())
+            messages.success(request, 'Comprovante rejeitado.')
+            return redirect('financeiro:comprovantes')
+
+    pendencias, nome_pagador, listas, plano = svc.avaliar(c, nome_alternativo=nome_alt)
+    abertas = mensalidades_em_aberto(listas) if listas is not None else []
+    marcadas = {m.pk for m in plano.a_pagar} if plano else set()
+    eh_pdf = '.pdf' in (c.anexo_url or '').lower() or c.dados_extraidos.get('formato') == 'pdf'
+    return render(request, 'financeiro/comprovante_detalhe.html', {
+        'c': c,
+        'pendencias': pendencias,
+        'nome_pagador': nome_pagador,
+        'abertas': abertas,
+        'marcadas': marcadas,
+        'plano': plano,
+        'nome_alt': nome_alt or '',
+        'eh_pdf': eh_pdf,
+    })
