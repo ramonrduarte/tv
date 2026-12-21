@@ -1,235 +1,207 @@
 {% extends 'base.html' %}
 
 {% block title %}Painel — IPTV Manager{% endblock %}
-{% block page_title %}Painel{% endblock %}
+{% block page_title %}{{ saudacao }}, {{ request.user.first_name|default:request.user.username }}{% endblock %}
 
 {% block header_actions %}
-<div class="flex items-center gap-2">
-  <a href="{% url 'clientes:novo' %}"
-     class="px-4 py-2.5 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
-    + Novo Cliente
-  </a>
-  <a href="{% url 'listas:nova' %}"
-     class="px-4 py-2.5 text-sm font-medium bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg transition">
-    + Nova Lista
-  </a>
-</div>
+<a href="{% url 'clientes:novo' %}"
+   class="px-4 py-2.5 text-sm font-medium bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg shadow-sm transition">+ Cliente</a>
+<a href="{% url 'listas:nova' %}"
+   class="px-4 py-2.5 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-sm transition">+ Lista</a>
 {% endblock %}
 
 {% block content %}
-
-<p class="text-sm text-slate-500 mb-4">{{ hoje|date:"l, j \d\e F" }}. O que precisa da sua atenção.</p>
+<p class="-mt-2 mb-5 text-sm text-slate-500">{{ hoje|date:"l, j \d\e F" }} · o que precisa da sua atenção hoje</p>
 
 {% if bit.tem_token %}
-<a href="{% url 'conferencia:painel' %}" class="flex flex-wrap items-center gap-x-4 gap-y-1 mb-4 px-4 py-2.5 rounded-xl border text-sm transition {% if bit.atencao %}border-yellow-300 bg-yellow-50{% else %}border-slate-200 bg-white hover:border-blue-500{% endif %}">
-  <span class="font-medium text-slate-800">Painel BIT</span>
+<a href="{% url 'conferencia:painel' %}" class="flex flex-wrap items-center gap-x-4 gap-y-1 mb-5 px-5 py-3 rounded-2xl border text-sm transition {% if bit.atencao %}border-yellow-300 bg-yellow-50{% else %}border-slate-200 bg-white hover:border-blue-300{% endif %}">
+  <span class="font-medium text-slate-900">Painel BIT</span>
   <span class="text-slate-600">Créditos: <strong>{% if bit.creditos is not None %}{{ bit.creditos }}{% else %}—{% endif %}</strong></span>
   <span class="text-slate-600">IP do servidor: <strong class="font-mono">{{ bit.ip|default:"—" }}</strong></span>
-  {% if bit.atencao %}<span class="px-2 py-0.5 text-xs font-medium rounded-full bg-yellow-100 text-yellow-700">Verificar IP no BIT</span>{% elif bit.ok %}<span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">IP autorizado</span>{% endif %}
+  {% if bit.atencao %}<span class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-yellow-100 text-yellow-700">Verificar IP no BIT</span>{% elif bit.ok %}<span class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-green-50 text-green-700">IP autorizado</span>{% endif %}
 </a>
 {% endif %}
 
-<!-- Atenção -->
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-  <a href="{% url 'financeiro:lista' %}?status=atrasado" class="block bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-blue-500 transition">
-    <p class="text-sm text-slate-500">A cobrar</p>
-    <p class="text-3xl font-bold text-red-700 mt-1">R$ {{ total_cobrar|floatformat:2 }}</p>
-    <p class="text-sm text-slate-500 mt-1">{{ total_atrasadas }} atrasada{{ total_atrasadas|pluralize:"s" }} · {{ cobrar|length }} pagador{{ cobrar|length|pluralize:"es" }}</p>
+<!-- Números que pedem atenção -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+  <a href="{% url 'financeiro:lista' %}?status=atrasado" class="block bg-white rounded-2xl p-5 border border-slate-200 hover:border-blue-300 transition">
+    <p class="text-sm text-slate-500">A cobrar (atrasado)</p>
+    <p class="mt-2 text-2xl font-bold {% if total_cobrar %}text-red-600{% else %}text-slate-900{% endif %}">R$ {{ total_cobrar|floatformat:2 }}</p>
+    <p class="mt-1 text-xs text-slate-400">{{ total_atrasadas }} atrasada{{ total_atrasadas|pluralize:"s" }} · {{ cobrar|length }} pagador{{ cobrar|length|pluralize:"es" }}</p>
   </a>
-  <a href="{% url 'financeiro:lista' %}?status=pendente" class="block bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-blue-500 transition">
+  <a href="{% url 'financeiro:lista' %}?status=pendente" class="block bg-white rounded-2xl p-5 border border-slate-200 hover:border-blue-300 transition">
     <p class="text-sm text-slate-500">Vencem em 7 dias</p>
-    <p class="text-3xl font-bold text-slate-800 mt-1">R$ {{ total_avisar|floatformat:2 }}</p>
-    <p class="text-sm text-slate-500 mt-1">{{ qtd_vencendo }} mensalidade{{ qtd_vencendo|pluralize:"s" }} · {{ avisar|length }} pagador{{ avisar|length|pluralize:"es" }}</p>
+    <p class="mt-2 text-2xl font-bold {% if total_avisar %}text-yellow-700{% else %}text-slate-900{% endif %}">R$ {{ total_avisar|floatformat:2 }}</p>
+    <p class="mt-1 text-xs text-slate-400">{{ qtd_vencendo }} mensalidade{{ qtd_vencendo|pluralize:"s" }} · {{ avisar|length }} pagador{{ avisar|length|pluralize:"es" }}</p>
   </a>
-  <a href="{% url 'conferencia:painel' %}" class="block bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-blue-500 transition">
+  <a href="{% url 'financeiro:comprovantes' %}" class="block bg-white rounded-2xl p-5 border border-slate-200 hover:border-blue-300 transition">
+    <p class="text-sm text-slate-500">Comprovantes para conferir</p>
+    <p class="mt-2 text-2xl font-bold {% if comprovantes_aguardando %}text-blue-600{% else %}text-slate-900{% endif %}">{{ comprovantes_aguardando|default:0 }}</p>
+    <p class="mt-1 text-xs text-slate-400">enviados pelo WhatsApp</p>
+  </a>
+  <a href="{% url 'conferencia:painel' %}" class="block bg-white rounded-2xl p-5 border border-slate-200 hover:border-blue-300 transition">
     <p class="text-sm text-slate-500">Divergências nos painéis</p>
-    <p class="text-3xl font-bold text-slate-800 mt-1">{{ conferencia_total|default:0 }}</p>
-    <p class="text-sm text-slate-500 mt-1">Sistema diferente dos painéis</p>
+    <p class="mt-2 text-2xl font-bold text-slate-900">{{ conferencia_total|default:0 }}</p>
+    <p class="mt-1 text-xs text-slate-400">sistema diferente dos painéis</p>
   </a>
 </div>
 
-{% if listas_em_teste %}
-<div class="bg-white rounded-xl border border-yellow-300 shadow-sm overflow-hidden mb-6">
-  <div class="px-5 py-3.5 border-b border-yellow-100 flex items-center justify-between bg-yellow-50">
-    <h2 class="text-sm font-semibold text-yellow-800 flex items-center gap-2">
-      <span class="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></span>
-      Em Teste
-      <span class="text-xs font-normal text-yellow-600">({{ listas_em_teste.count }} lista{{ listas_em_teste.count|pluralize:"s" }})</span>
-    </h2>
-  </div>
-  <div class="divide-y divide-slate-50 overflow-y-auto max-h-52">
-    {% for lista in listas_em_teste %}
-    <div class="px-5 py-3 flex items-center justify-between hover:bg-slate-50">
-      <div class="min-w-0">
-        <a href="{% url 'clientes:detalhe' lista.cliente.pk %}"
-           class="text-sm font-medium text-slate-800 hover:text-blue-600 truncate block">
-          {{ lista.cliente.nome }}
-        </a>
-        <p class="text-xs text-slate-500 truncate">
-          {{ lista.nome }}{% if lista.data_inicio_teste %} — iniciado em {{ lista.data_inicio_teste|date:"d/m/Y" }}{% endif %}
-        </p>
-      </div>
-      <div class="flex items-center gap-2 flex-shrink-0 ml-3">
-        <span class="text-xs px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full font-medium">
-          {% if lista.data_inicio_teste %}{{ lista.data_inicio_teste|timesince }}{% else %}Em teste{% endif %}
-        </span>
-        {% if lista.cliente.whatsapp %}
-        <button type="button" title="Enviar WhatsApp"
-                onclick="abrirWpp('{{ lista.cliente.whatsapp|cut:' '|cut:'('|cut:')'|cut:'-' }}', tplTeste, {nome:'{{ lista.cliente.nome_tratamento }}', lista:'{{ lista.nome }}', dias:'{{ lista.data_inicio_teste|timesince }}'})"
-                class="text-xs px-2 py-1 bg-green-500 hover:bg-green-600 text-white rounded font-medium transition">
-          WhatsApp
-        </button>
-        {% endif %}
-        <form method="post" action="{% url 'clientes:encerrar_teste' lista.pk %}">
-          {% csrf_token %}
-          <button type="submit" title="Encerrar teste e confirmar cliente"
-            class="text-xs px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium transition">
-            Confirmar
-          </button>
-        </form>
-        <a href="{% url 'listas:detalhe' lista.pk %}"
-           class="text-xs px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded font-medium transition">
-          Ver lista
-        </a>
-      </div>
-    </div>
-    {% endfor %}
-  </div>
-</div>
-{% endif %}
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
 
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+  <!-- Coluna principal -->
+  <div class="xl:col-span-2 space-y-6">
+    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 flex items-center justify-between">
+        <h2 class="font-semibold text-slate-900">Cobrar <span class="ml-1 text-sm font-normal text-slate-400">atrasadas, por quem paga</span></h2>
+        <a href="{% url 'financeiro:lista' %}?status=atrasado" class="text-sm text-blue-600 hover:underline">Ver todas</a>
+      </div>
+      {% if cobrar %}
+      <div class="divide-y divide-slate-100 border-t border-slate-100 overflow-y-auto max-h-[28rem]">
+        {% for g in cobrar %}{% include '_grupo_cobranca.html' with tipo='atrasado' atrasado=True %}{% endfor %}
+      </div>
+      {% else %}
+      <div class="px-5 py-8 text-center text-sm text-slate-500 border-t border-slate-100">Nenhuma mensalidade atrasada</div>
+      {% endif %}
+    </div>
 
-  <!-- Cobrar -->
-  <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-    <div class="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between">
-      <h2 class="text-sm font-semibold text-slate-800">Cobrar</h2>
-      <a href="{% url 'financeiro:lista' %}?status=atrasado" class="text-xs text-blue-600 hover:underline">Ver todas</a>
+    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 flex items-center justify-between">
+        <h2 class="font-semibold text-slate-900">Vencem nos próximos 7 dias</h2>
+        <a href="{% url 'financeiro:lista' %}?status=pendente" class="text-sm text-blue-600 hover:underline">Ver todas</a>
+      </div>
+      {% if avisar %}
+      <div class="divide-y divide-slate-100 border-t border-slate-100 overflow-y-auto max-h-96">
+        {% for g in avisar %}{% include '_grupo_cobranca.html' with tipo='vencendo' atrasado=False %}{% endfor %}
+      </div>
+      {% else %}
+      <div class="px-5 py-8 text-center text-sm text-slate-500 border-t border-slate-100">Nenhum vencimento nos próximos 7 dias</div>
+      {% endif %}
     </div>
-    {% if cobrar %}
-    <div class="divide-y divide-slate-100 overflow-y-auto max-h-96">
-      {% for g in cobrar %}{% include '_grupo_cobranca.html' with tipo='atrasado' atrasado=True %}{% endfor %}
+
+    <div class="bg-white rounded-2xl border border-slate-200 p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="font-semibold text-slate-900">Receita dos últimos 6 meses</h2>
+        <a href="{% url 'relatorios' %}" class="text-sm text-blue-600 hover:underline">Relatórios</a>
+      </div>
+      <canvas id="graficoReceita" height="90"></canvas>
     </div>
-    {% else %}
-    <div class="px-5 py-8 text-center text-sm text-slate-500">Nenhuma mensalidade atrasada</div>
+  </div>
+
+  <!-- Coluna lateral -->
+  <div class="space-y-6">
+    <div class="bg-white rounded-2xl border border-slate-200 p-5">
+      <h2 class="font-semibold text-slate-900 mb-4">Comprovantes recebidos</h2>
+      {% if comprovantes_recentes %}
+      <ul class="space-y-3 text-sm">
+        {% for c in comprovantes_recentes %}
+        <li>
+          <a href="{% url 'financeiro:comprovante' c.pk %}" class="flex items-center justify-between gap-3 hover:text-blue-600">
+            <span class="min-w-0">
+              <span class="block truncate font-medium text-slate-800">{{ c.pagador_identificado|default:c.contato_nome|default:c.whatsapp }}</span>
+              <span class="block text-xs text-slate-400">{{ c.tipo|default:"comprovante"|capfirst }} · {{ c.criado_em|date:"d/m H:i" }}</span>
+            </span>
+            <span class="font-semibold text-slate-800 whitespace-nowrap">{% if c.valor is not None %}R$ {{ c.valor|floatformat:2 }}{% else %}—{% endif %}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-sm text-slate-500">Nenhum comprovante aguardando.</p>
+      {% endif %}
+      <a href="{% url 'financeiro:comprovantes' %}" class="mt-5 block w-full text-center rounded-lg border border-blue-200 py-2.5 text-sm font-medium text-blue-700 hover:bg-blue-50">Conferir comprovantes</a>
+    </div>
+
+    {% if listas_em_teste %}
+    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 flex items-center gap-2">
+        <span class="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></span>
+        <h2 class="font-semibold text-slate-900">Em teste</h2>
+        <span class="text-sm text-slate-400">({{ listas_em_teste.count }})</span>
+      </div>
+      <div class="divide-y divide-slate-100 border-t border-slate-100 overflow-y-auto max-h-72">
+        {% for lista in listas_em_teste %}
+        <div class="px-5 py-3">
+          <div class="flex items-center justify-between gap-2">
+            <a href="{% url 'clientes:detalhe' lista.cliente.pk %}" class="text-sm font-medium text-slate-800 hover:text-blue-600 truncate">{{ lista.cliente.nome }}</a>
+            <span class="text-xs px-2 py-0.5 bg-yellow-50 text-yellow-700 rounded-full font-medium whitespace-nowrap">{% if lista.data_inicio_teste %}{{ lista.data_inicio_teste|timesince }}{% else %}Em teste{% endif %}</span>
+          </div>
+          <p class="text-xs text-slate-400 truncate">{{ lista.nome }}{% if lista.data_inicio_teste %} · desde {{ lista.data_inicio_teste|date:"d/m/Y" }}{% endif %}</p>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <form method="post" action="{% url 'clientes:encerrar_teste' lista.pk %}">
+              {% csrf_token %}
+              <button type="submit" title="Encerrar teste e confirmar cliente" class="text-xs px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition">Confirmar cliente</button>
+            </form>
+            {% if lista.cliente.whatsapp %}
+            <button type="button" title="Enviar WhatsApp"
+                    onclick="abrirWpp('{{ lista.cliente.whatsapp|cut:' '|cut:'('|cut:')'|cut:'-' }}', tplTeste, {nome:'{{ lista.cliente.nome_tratamento|escapejs }}', lista:'{{ lista.nome|escapejs }}', dias:'{{ lista.data_inicio_teste|timesince }}'})"
+                    class="text-xs px-3 py-1.5 bg-green-50 hover:bg-green-100 text-green-700 rounded-lg font-medium transition">WhatsApp</button>
+            {% endif %}
+            <a href="{% url 'listas:detalhe' lista.pk %}" class="text-xs px-3 py-1.5 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg font-medium transition">Ver lista</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if apps_vencidos or apps_vencendo %}
+    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+      <h2 class="px-5 py-4 font-semibold text-slate-900">Aplicativos com vencimento</h2>
+      <div class="divide-y divide-slate-100 border-t border-slate-100">
+        {% for la in apps_vencidos %}
+        <div class="px-5 py-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <a href="{% url 'clientes:detalhe' la.lista.cliente.pk %}" class="text-sm font-medium text-slate-800 hover:text-blue-600 truncate block">{{ la.lista.cliente.nome }}</a>
+            <p class="text-xs text-slate-400 truncate">{{ la.app.nome }} · {{ la.lista.nome }}</p>
+          </div>
+          <span class="flex-shrink-0 text-xs px-2.5 py-0.5 rounded-full font-medium bg-red-50 text-red-600">Venceu {{ la.data_vencimento|date:"d/m" }}</span>
+        </div>
+        {% endfor %}
+        {% for la in apps_vencendo %}
+        <div class="px-5 py-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <a href="{% url 'clientes:detalhe' la.lista.cliente.pk %}" class="text-sm font-medium text-slate-800 hover:text-blue-600 truncate block">{{ la.lista.cliente.nome }}</a>
+            <p class="text-xs text-slate-400 truncate">{{ la.app.nome }} · {{ la.lista.nome }}</p>
+          </div>
+          <span class="flex-shrink-0 text-xs px-2.5 py-0.5 rounded-full font-medium bg-yellow-50 text-yellow-700">Vence {{ la.data_vencimento|date:"d/m" }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="bg-white rounded-2xl border border-slate-200 p-5">
+      <h2 class="font-semibold text-slate-900 mb-3">Este mês</h2>
+      <dl class="space-y-2.5 text-sm">
+        <div class="flex justify-between"><dt class="text-slate-500"><a href="{% url 'clientes:lista' %}" class="hover:text-blue-600">Clientes ativos</a></dt><dd class="font-semibold text-slate-800">{{ total_clientes }}</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-500"><a href="{% url 'listas:lista' %}" class="hover:text-blue-600">Listas ativas</a></dt><dd class="font-semibold text-slate-800">{{ total_listas }}</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-500">Receita ({{ pagas_mes }} paga{{ pagas_mes|pluralize:"s" }})</dt><dd class="font-semibold text-slate-800">R$ {{ receita_mes|floatformat:2 }}</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-500">Custo estimado</dt><dd class="font-semibold text-slate-800">R$ {{ custo_mes|floatformat:2 }}</dd></div>
+        <div class="flex justify-between border-t border-slate-100 pt-2.5"><dt class="text-slate-700 font-medium">Lucro estimado</dt><dd class="font-bold {% if lucro_mes >= 0 %}text-green-700{% else %}text-red-600{% endif %}">R$ {{ lucro_mes|floatformat:2 }}</dd></div>
+      </dl>
+    </div>
+
+    {% if dns_saude_list %}
+    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 flex items-center justify-between">
+        <h2 class="font-semibold text-slate-900">Servidores / DNS</h2>
+        <span class="text-xs text-slate-400" id="ultimo-ping"></span>
+      </div>
+      <div class="divide-y divide-slate-100 border-t border-slate-100">
+        {% for item in dns_saude_list %}
+        <div class="px-5 py-3 flex items-center justify-between" id="dns-card-{{ forloop.counter }}">
+          <div class="min-w-0 mr-3">
+            <p class="text-sm font-medium text-slate-800 truncate">{{ item.nome }}</p>
+            <p class="text-xs font-mono text-slate-400 truncate">{{ item.url }}</p>
+          </div>
+          <span id="dns-status-{{ forloop.counter }}" data-url="{{ item.url }}"
+                class="flex-shrink-0 text-xs px-2.5 py-1 rounded-full font-medium bg-slate-100 text-slate-400">aguardando…</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
     {% endif %}
   </div>
-
-  <!-- Vencendo em breve -->
-  <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-    <div class="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between">
-      <h2 class="text-sm font-semibold text-slate-800">Vencem nos próximos 7 dias</h2>
-      <a href="{% url 'financeiro:lista' %}?status=pendente" class="text-xs text-blue-600 hover:underline">Ver todas</a>
-    </div>
-    {% if avisar %}
-    <div class="divide-y divide-slate-100 overflow-y-auto max-h-96">
-      {% for g in avisar %}{% include '_grupo_cobranca.html' with tipo='vencendo' atrasado=False %}{% endfor %}
-    </div>
-    {% else %}
-    <div class="px-5 py-8 text-center text-sm text-slate-500">Nenhum vencimento nos próximos 7 dias</div>
-    {% endif %}
-  </div>
-
-</div>
-
-<!-- Apps com vencimento -->
-{% if apps_vencidos or apps_vencendo %}
-<div class="mt-6 bg-white rounded-2xl border border-slate-200 overflow-hidden">
-  <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
-    <h2 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
-      <span class="w-2 h-2 bg-purple-500 rounded-full"></span>
-      Aplicativos com Vencimento
-    </h2>
-  </div>
-  <div class="divide-y divide-slate-50">
-    {% for la in apps_vencidos %}
-    <div class="px-5 py-3 flex items-center justify-between hover:bg-slate-50">
-      <div class="min-w-0">
-        <a href="{% url 'clientes:detalhe' la.lista.cliente.pk %}"
-           class="text-sm font-medium text-slate-800 hover:text-blue-600 truncate block">
-          {{ la.lista.cliente.nome }}
-        </a>
-        <p class="text-xs text-slate-500 truncate">{{ la.app.nome }} — {{ la.lista.nome }}</p>
-      </div>
-      <span class="flex-shrink-0 text-xs px-2.5 py-1 rounded-full font-medium bg-red-100 text-red-700">
-        Venceu {{ la.data_vencimento|date:"d/m/Y" }}
-      </span>
-    </div>
-    {% endfor %}
-    {% for la in apps_vencendo %}
-    <div class="px-5 py-3 flex items-center justify-between hover:bg-slate-50">
-      <div class="min-w-0">
-        <a href="{% url 'clientes:detalhe' la.lista.cliente.pk %}"
-           class="text-sm font-medium text-slate-800 hover:text-blue-600 truncate block">
-          {{ la.lista.cliente.nome }}
-        </a>
-        <p class="text-xs text-slate-500 truncate">{{ la.app.nome }} — {{ la.lista.nome }}</p>
-      </div>
-      <span class="flex-shrink-0 text-xs px-2.5 py-1 rounded-full font-medium bg-yellow-100 text-yellow-700">
-        Vence {{ la.data_vencimento|date:"d/m/Y" }}
-      </span>
-    </div>
-    {% endfor %}
-  </div>
-</div>
-{% endif %}
-
-<!-- Painel de saúde dos DNS -->
-{% if dns_saude_list %}
-<div class="mt-6 bg-white rounded-2xl border border-slate-200 overflow-hidden">
-  <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
-    <h2 class="text-sm font-semibold text-slate-700 flex items-center gap-2">
-      <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
-      Saúde dos Servidores / DNS
-    </h2>
-    <span class="text-xs text-slate-400" id="ultimo-ping"></span>
-  </div>
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
-    {% for item in dns_saude_list %}
-    <div class="px-5 py-3 flex items-center justify-between" id="dns-card-{{ forloop.counter }}">
-      <div class="min-w-0 mr-3">
-        <p class="text-sm font-medium text-slate-700 truncate">{{ item.nome }}</p>
-        <p class="text-xs font-mono text-slate-400 truncate">{{ item.url }}</p>
-      </div>
-      <span id="dns-status-{{ forloop.counter }}"
-            data-url="{{ item.url }}"
-            class="flex-shrink-0 text-xs px-2.5 py-1 rounded-full font-medium bg-slate-100 text-slate-400">
-        aguardando…
-      </span>
-    </div>
-    {% endfor %}
-  </div>
-</div>
-{% endif %}
-
-<!-- Números do mês -->
-<div class="mt-6 grid grid-cols-2 lg:grid-cols-5 gap-4">
-  <a href="{% url 'clientes:lista' %}" class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-blue-500 transition">
-    <p class="text-xs text-slate-500">Clientes ativos</p>
-    <p class="text-xl font-bold text-slate-800 mt-1">{{ total_clientes }}</p>
-  </a>
-  <a href="{% url 'listas:lista' %}" class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-blue-500 transition">
-    <p class="text-xs text-slate-500">Listas ativas</p>
-    <p class="text-xl font-bold text-slate-800 mt-1">{{ total_listas }}</p>
-  </a>
-  <a href="{% url 'financeiro:lista' %}?status=pago" class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-blue-500 transition">
-    <p class="text-xs text-slate-500">Receita do mês ({{ pagas_mes }} paga{{ pagas_mes|pluralize:"s" }})</p>
-    <p class="text-xl font-bold text-slate-800 mt-1">R$ {{ receita_mes|floatformat:2 }}</p>
-  </a>
-  <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
-    <p class="text-xs text-slate-500">Custo estimado</p>
-    <p class="text-xl font-bold text-slate-800 mt-1">R$ {{ custo_mes|floatformat:2 }}</p>
-  </div>
-  <div class="col-span-2 lg:col-span-1 bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
-    <p class="text-xs text-slate-500">Lucro estimado</p>
-    <p class="text-xl font-bold mt-1 {% if lucro_mes >= 0 %}text-green-700{% else %}text-red-700{% endif %}">R$ {{ lucro_mes|floatformat:2 }}</p>
-  </div>
-</div>
-
-<!-- Gráfico de receita -->
-<div class="mt-6 bg-white rounded-2xl border border-slate-200 p-5">
-  <h2 class="text-sm font-semibold text-slate-700 mb-4">Receita dos últimos 6 meses</h2>
-  <canvas id="graficoReceita" height="80"></canvas>
 </div>
 
 {% include 'financeiro/_modal_pagar.html' %}
@@ -262,10 +234,10 @@
       datasets: [{
         label: 'Receita (R$)',
         data: {{ grafico_receita|safe }},
-        backgroundColor: 'rgba(11,107,95,0.75)',
-        borderColor: 'rgba(11,107,95,1)',
+        backgroundColor: 'rgba(70,95,255,0.85)',
+        borderColor: 'rgba(70,95,255,1)',
         borderWidth: 1,
-        borderRadius: 4,
+        borderRadius: 6, maxBarThickness: 36,
       }]
     },
     options: {
@@ -301,10 +273,10 @@
           if (el.dataset.url === item.url) {
             if (item.online) {
               el.textContent = '● Online';
-              el.className = 'flex-shrink-0 text-xs px-2.5 py-1 rounded-full font-medium bg-green-100 text-green-700';
+              el.className = 'flex-shrink-0 text-xs px-2.5 py-1 rounded-full font-medium bg-green-50 text-green-700';
             } else {
               el.textContent = '● Offline';
-              el.className = 'flex-shrink-0 text-xs px-2.5 py-1 rounded-full font-medium bg-red-100 text-red-700';
+              el.className = 'flex-shrink-0 text-xs px-2.5 py-1 rounded-full font-medium bg-red-50 text-red-600';
             }
           }
         });

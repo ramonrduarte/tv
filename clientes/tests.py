@@ -122,5 +122,5 @@ class TelasTests(Base):
         self.assertEqual(resposta.context['total_cobrar'], Decimal('65'))
         self.assertEqual(len(resposta.context['cobrar']), 1)
         self.assertEqual(resposta.context['qtd_vencendo'], 1)
-        for texto in ('Cobrar', 'Em Teste', 'Receita dos últimos 6 meses', 'Lucro estimado', 'Divergências nos painéis', 'modal-pagar'):
+        for texto in ('Cobrar', 'Em teste', 'Receita dos últimos 6 meses', 'Lucro estimado', 'Divergências nos painéis', 'modal-pagar'):
             self.assertContains(resposta, texto)

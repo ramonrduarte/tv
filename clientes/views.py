@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import ListView, CreateView, UpdateView
 from django.urls import reverse_lazy, reverse
+from django.utils import timezone
 from datetime import date, timedelta
 import calendar
 from django.db.models import Sum, F, ExpressionWrapper, DecimalField, Count, Q
@@ -202,7 +203,14 @@ def dashboard(request):
         'apps_vencidos': apps_vencidos,
         'apps_vencendo': apps_vencendo,
         'bit': situacao_bit(),
+        'comprovantes_recentes': _comprovantes_recentes(),
+        'saudacao': 'Bom dia' if 5 <= timezone.localtime().hour < 12 else ('Boa tarde' if 12 <= timezone.localtime().hour < 18 else 'Boa noite'),
     })
+
+
+def _comprovantes_recentes():
+    from financeiro.models import Comprovante
+    return list(Comprovante.objects.filter(status='aguardando').order_by('-criado_em')[:5])
 
 
 @login_required
