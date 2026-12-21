@@ -2,7 +2,7 @@
   "name": "Comprovantes WhatsApp → IPTV (baixa)",
   "nodes": [
     {
-      "name": "Nota 707453",
+      "name": "Nota c468ee",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -10,12 +10,12 @@
         -460
       ],
       "parameters": {
-        "content": "## Comprovantes → baixa no IPTV\n1. Preencha o nó **Config**: token do Chatwoot (Perfil › Token de acesso) e o `API_TOKEN_WHATSAPP` do IPTV.\n2. No nó **Claude lê comprovante**, escolha a credencial *Header Auth* com **Name** `x-api-key` e **Value** = chave da Anthropic.\n3. Ative e cole a **Production URL** do webhook no Chatwoot: Configurações › Integrações › Webhooks, evento **Mensagem criada**.\n4. Coloque a etiqueta do Config (padrão `baixa-automatica`) na **conversa ou no contato** dos clientes que entram no fluxo.\n\nSó lê anexos (imagem ou PDF) **recebidos** na caixa do Config (padrão *Celular*). O resultado vai como **nota privada** na conversa; o cliente só recebe resposta se `responder_cliente` estiver ligado e a baixa tiver sido feita.",
+        "content": "## Comprovantes → baixa no IPTV\n1. Preencha o nó **Config**: token do Chatwoot (Perfil › Token de acesso) e o `API_TOKEN_WHATSAPP` do IPTV.\n2. No nó **IA lê comprovante**, escolha a sua credencial da **OpenAI**.\n3. Ative e cole a **Production URL** do webhook no Chatwoot: Configurações › Integrações › Webhooks, evento **Mensagem criada**.\n4. Coloque a etiqueta do Config (padrão `baixa-automatica`) na **conversa ou no contato** dos clientes que entram no fluxo.\n\nSó lê anexos (imagem ou PDF) **recebidos** na caixa do Config (padrão *Celular*). O resultado vai como **nota privada** na conversa; o cliente só recebe resposta se `responder_cliente` estiver ligado e a baixa tiver sido feita.",
         "width": 620,
         "height": 360,
         "color": 4
       },
-      "id": "20e935fb-ee31-4293-a0c7-83d64496cd74"
+      "id": "037a3781-5872-4081-b4c8-b4c6a8376910"
     },
     {
       "name": "Webhook Chatwoot",
@@ -25,13 +25,13 @@
         -1200,
         0
       ],
-      "webhookId": "90a7e8fa-85e2-4a10-ae9d-22fb3ac0d267",
+      "webhookId": "0c87de8b-34a0-4d8a-af91-27683c785d5b",
       "parameters": {
         "httpMethod": "POST",
         "path": "chatwoot-comprovantes",
         "options": {}
       },
-      "id": "428d7dc8-3b0e-417a-8a65-d200b34792cd"
+      "id": "d7d68e06-e0b7-4e38-bbd1-bccf2c7e79ee"
     },
     {
       "name": "Config",
@@ -45,61 +45,61 @@
         "assignments": {
           "assignments": [
             {
-              "id": "5d94d772-cc5d-42f6-be99-131b27c76357",
+              "id": "f7d99378-1458-4fea-8a47-b214433b8c52",
               "name": "chatwoot_url",
               "value": "https://chatwoot.losangosolucoes.com.br",
               "type": "string"
             },
             {
-              "id": "885e3dad-fd55-4db4-af82-6e03b5a7fd4a",
+              "id": "939c3e70-7b91-4b3b-a2be-b94ff8bced15",
               "name": "account_id",
               "value": 1,
               "type": "number"
             },
             {
-              "id": "916151cd-96ac-4cb9-98bd-b46194975e35",
+              "id": "b164f7a1-9e10-4f49-a20d-120089d9a184",
               "name": "chatwoot_token",
               "value": "COLE_AQUI_O_TOKEN_DO_CHATWOOT",
               "type": "string"
             },
             {
-              "id": "ae157278-4dbc-4181-95b7-e49f1c5b7912",
+              "id": "a686dd45-d228-481c-be85-9493aa5fe56d",
               "name": "caixa_nome",
               "value": "Celular",
               "type": "string"
             },
             {
-              "id": "8cedf065-6660-4cfa-b200-4083067cbb82",
+              "id": "07bdfa0e-e095-4fad-a965-af2df378edba",
               "name": "etiqueta",
               "value": "baixa-automatica",
               "type": "string"
             },
             {
-              "id": "61198051-b373-4851-a41c-0f021daa9d02",
+              "id": "8615c662-0ab9-4efe-8aca-807f07234036",
               "name": "iptv_url",
               "value": "https://tv.rdmon.com",
               "type": "string"
             },
             {
-              "id": "d36beccd-1a52-458a-b98e-829683716d47",
+              "id": "2e9dde9b-c3ab-4e35-8d85-9adc44b10c6e",
               "name": "iptv_token",
               "value": "COLE_AQUI_O_API_TOKEN_WHATSAPP_DO_IPTV",
               "type": "string"
             },
             {
-              "id": "69096644-3c3f-4203-bf19-658c4c25f83e",
+              "id": "87f83733-e79c-4dd7-9e96-14fe302f05b4",
               "name": "modelo",
-              "value": "claude-sonnet-5-5",
+              "value": "gpt-5.4-mini",
               "type": "string"
             },
             {
-              "id": "d9409b34-8b67-418b-a4ea-2282af6d940b",
+              "id": "160d38be-bac6-4264-9302-aef58627c5a1",
               "name": "responder_cliente",
               "value": false,
               "type": "boolean"
             },
             {
-              "id": "2236be24-c3fd-4f97-a377-51d9e47e32f6",
+              "id": "6af33950-14ca-417f-9366-81d12676cddd",
               "name": "mensagem_cliente",
               "value": "Pagamento recebido, obrigado! ✅",
               "type": "string"
@@ -108,7 +108,7 @@
         },
         "options": {}
       },
-      "id": "40f1b041-0db1-484d-be4f-8c4d23379770"
+      "id": "4f1a1c2f-0553-4aab-865e-61797246ffd3"
     },
     {
       "name": "Filtra Mensagem",
@@ -121,7 +121,7 @@
       "parameters": {
         "jsCode": "const b = $('Webhook Chatwoot').first().json.body || {};\nconst cfg = $('Config').first().json;\nconst inboxNome = String(b.inbox?.name || '').trim().toLowerCase();\n\nconst anexos = (b.attachments || []).map(a => {\n  let url = a.data_url || a.file_url || '';\n  if (url && !/^https?:/i.test(url)) url = cfg.chatwoot_url + url;\n  const nome = (url.split('?')[0].split('/').pop() || '').toLowerCase();\n  const tipo = a.file_type || '';\n  const pdf = nome.endsWith('.pdf') || /pdf/i.test(a.content_type || '');\n  return { url, nome, tipo, pdf, id: a.id };\n}).filter(a => a.url && (a.tipo === 'image' || a.pdf));\n\nconst ok = b.event === 'message_created'\n  && (b.message_type === 'incoming' || b.message_type === 0)\n  && b.private !== true\n  && inboxNome === String(cfg.caixa_nome).trim().toLowerCase()\n  && anexos.length > 0;\nif (!ok) return [];\n\nconst conv = b.conversation || {};\nconst remetente = b.sender || conv.meta?.sender || {};\nreturn [{ json: {\n  conversa_id: conv.id,\n  mensagem_id: b.id,\n  contato_id: remetente.id,\n  whatsapp: remetente.phone_number || '',\n  contato_nome: remetente.name || '',\n  labels_conversa: Array.isArray(conv.labels) ? conv.labels : null,\n  anexos,\n} }];\n"
       },
-      "id": "e424b601-8cd4-434c-8ef2-a7a19a5ffeaa"
+      "id": "ff0816c8-6d37-4c5c-8468-f0a46900ab89"
     },
     {
       "name": "CW Etiquetas do Contato",
@@ -146,7 +146,7 @@
         }
       },
       "onError": "continueRegularOutput",
-      "id": "02c7b600-3ca7-4e62-ba2c-a3e6097e5037"
+      "id": "68fc01d4-a8f3-48fd-99f5-368917bcd21f"
     },
     {
       "name": "Tem Etiqueta?",
@@ -159,7 +159,7 @@
       "parameters": {
         "jsCode": "const m = $('Filtra Mensagem').first().json;\nconst cfg = $('Config').first().json;\nconst alvo = String(cfg.etiqueta).trim().toLowerCase();\nconst doContato = ($json.payload || []).map(l => String(l).toLowerCase());\nconst daConversa = (m.labels_conversa || []).map(l => String(l).toLowerCase());\nif (!doContato.includes(alvo) && !daConversa.includes(alvo)) return [];\n// Um item por anexo\nreturn m.anexos.map((a, i) => ({ json: { ...m, anexo: a, mensagem_ref: m.anexos.length > 1 ? `${m.mensagem_id}-${i + 1}` : String(m.mensagem_id) } }));\n"
       },
-      "id": "1aa4cd9a-2d4a-4f58-989e-a00becbacf7d"
+      "id": "df02b953-2d7a-4a6f-a5ed-e2fd7c9a236b"
     },
     {
       "name": "Baixa Arquivo",
@@ -182,7 +182,7 @@
         }
       },
       "onError": "continueErrorOutput",
-      "id": "b9600f72-1c0d-42c1-8a80-b8323c49db8a"
+      "id": "f1859792-1c01-476f-945e-488b49debd4a"
     },
     {
       "name": "SHA-256",
@@ -200,10 +200,10 @@
         "dataPropertyName": "arquivo_hash",
         "encoding": "hex"
       },
-      "id": "a3e3c614-ea51-4bcd-86cb-9b73fe69464c"
+      "id": "ac66768c-6bc7-41cc-8bf7-95b2c417e5d6"
     },
     {
-      "name": "Monta Pedido Claude",
+      "name": "Monta Pedido IA",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -211,12 +211,12 @@
         -80
       ],
       "parameters": {
-        "jsCode": "const SCHEMA = {\"type\": \"object\", \"properties\": {\"eh_comprovante\": {\"type\": \"boolean\"}, \"agendamento\": {\"type\": \"boolean\"}, \"valor\": {\"type\": \"number\"}, \"data_pagamento\": {\"type\": \"string\"}, \"hora\": {\"type\": \"string\"}, \"id_transacao\": {\"type\": \"string\"}, \"tipo\": {\"type\": \"string\", \"enum\": [\"pix\", \"ted\", \"doc\", \"boleto\", \"deposito\", \"transferencia\", \"outro\", \"\"]}, \"pagador_nome\": {\"type\": \"string\"}, \"pagador_documento\": {\"type\": \"string\"}, \"pagador_banco\": {\"type\": \"string\"}, \"recebedor_nome\": {\"type\": \"string\"}, \"recebedor_documento\": {\"type\": \"string\"}, \"recebedor_chave\": {\"type\": \"string\"}, \"recebedor_banco\": {\"type\": \"string\"}, \"confianca\": {\"type\": \"string\", \"enum\": [\"alta\", \"media\", \"baixa\"]}, \"observacao\": {\"type\": \"string\"}}, \"additionalProperties\": false, \"required\": [\"eh_comprovante\", \"agendamento\", \"valor\", \"data_pagamento\", \"hora\", \"id_transacao\", \"tipo\", \"pagador_nome\", \"pagador_documento\", \"pagador_banco\", \"recebedor_nome\", \"recebedor_documento\", \"recebedor_chave\", \"recebedor_banco\", \"confianca\", \"observacao\"]};\nconst PROMPT = \"Você recebe um arquivo enviado por um cliente no WhatsApp. Diga se é um comprovante de pagamento brasileiro (Pix, TED, DOC, boleto, depósito) e extraia os dados exatamente como aparecem.\\nRegras:\\n- eh_comprovante=false para qualquer outra coisa (foto, print de conversa, QR code, boleto ainda não pago, tela de cobrança). Nesse caso preencha o resto com vazio e valor 0.\\n- agendamento=true se o documento for de agendamento/pagamento programado e não de pagamento concluído.\\n- valor: número em reais com ponto decimal (R$ 1.234,56 → 1234.56). 0 se não achar.\\n- data_pagamento no formato AAAA-MM-DD; hora HH:MM. Vazio se não achar.\\n- id_transacao: no Pix é o ID/código da transação ou E2E (começa com E e tem 32 caracteres); em outros tipos, o número de autenticação/controle. Copie sem espaços. Vazio se não houver.\\n- Documentos (CPF/CNPJ) e chave Pix: copie como aparecem, inclusive mascarados (***.123.456-**).\\n- Não invente: campo que não está no arquivo fica vazio.\\n- confianca: baixa se o arquivo estiver ilegível, cortado ou parecer editado; explique em observacao.\";\nconst cfg = $('Config').first().json;\nconst saida = [];\nfor (let i = 0; i < $input.all().length; i++) {\n  const item = $input.all()[i];\n  const bin = item.binary?.data;\n  if (!bin) continue;\n  const buf = await this.helpers.getBinaryDataBuffer(i, 'data');\n  if (buf.length > 20 * 1024 * 1024) continue;  // grande demais para ser comprovante\n  const mime = (bin.mimeType || '').toLowerCase();\n  let bloco;\n  if (mime.includes('pdf') || $('Tem Etiqueta?').itemMatching(i).json.anexo?.pdf) {\n    bloco = { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: buf.toString('base64') } };\n  } else if (/^image\\/(jpeg|png|gif|webp)$/.test(mime)) {\n    bloco = { type: 'image', source: { type: 'base64', media_type: mime, data: buf.toString('base64') } };\n  } else {\n    continue;\n  }\n  const origem = $('Tem Etiqueta?').itemMatching(i).json;  // o HTTP trocou o json pelo arquivo\n  saida.push({ pairedItem: { item: i }, json: {\n    ...origem,\n    arquivo_hash: item.json.arquivo_hash,\n    formato: bloco.type === 'document' ? 'pdf' : 'imagem',\n    pedido: {\n      model: cfg.modelo,\n      max_tokens: 1024,\n      messages: [{ role: 'user', content: [bloco, { type: 'text', text: PROMPT }] }],\n      output_config: { format: { type: 'json_schema', schema: SCHEMA } },\n    },\n  } });\n}\nreturn saida;\n"
+        "jsCode": "const SCHEMA = {\"type\": \"object\", \"properties\": {\"eh_comprovante\": {\"type\": \"boolean\"}, \"agendamento\": {\"type\": \"boolean\"}, \"valor\": {\"type\": \"number\"}, \"data_pagamento\": {\"type\": \"string\"}, \"hora\": {\"type\": \"string\"}, \"id_transacao\": {\"type\": \"string\"}, \"tipo\": {\"type\": \"string\", \"enum\": [\"pix\", \"ted\", \"doc\", \"boleto\", \"deposito\", \"transferencia\", \"outro\", \"\"]}, \"pagador_nome\": {\"type\": \"string\"}, \"pagador_documento\": {\"type\": \"string\"}, \"pagador_banco\": {\"type\": \"string\"}, \"recebedor_nome\": {\"type\": \"string\"}, \"recebedor_documento\": {\"type\": \"string\"}, \"recebedor_chave\": {\"type\": \"string\"}, \"recebedor_banco\": {\"type\": \"string\"}, \"confianca\": {\"type\": \"string\", \"enum\": [\"alta\", \"media\", \"baixa\"]}, \"observacao\": {\"type\": \"string\"}}, \"additionalProperties\": false, \"required\": [\"eh_comprovante\", \"agendamento\", \"valor\", \"data_pagamento\", \"hora\", \"id_transacao\", \"tipo\", \"pagador_nome\", \"pagador_documento\", \"pagador_banco\", \"recebedor_nome\", \"recebedor_documento\", \"recebedor_chave\", \"recebedor_banco\", \"confianca\", \"observacao\"]};\nconst PROMPT = \"Você recebe um arquivo enviado por um cliente no WhatsApp. Diga se é um comprovante de pagamento brasileiro (Pix, TED, DOC, boleto, depósito) e extraia os dados exatamente como aparecem.\\nRegras:\\n- eh_comprovante=false para qualquer outra coisa (foto, print de conversa, QR code, boleto ainda não pago, tela de cobrança). Nesse caso preencha o resto com vazio e valor 0.\\n- agendamento=true se o documento for de agendamento/pagamento programado e não de pagamento concluído.\\n- valor: número em reais com ponto decimal (R$ 1.234,56 → 1234.56). 0 se não achar.\\n- data_pagamento no formato AAAA-MM-DD; hora HH:MM. Vazio se não achar.\\n- id_transacao: no Pix é o ID/código da transação ou E2E (começa com E e tem 32 caracteres); em outros tipos, o número de autenticação/controle. Copie sem espaços. Vazio se não houver.\\n- Documentos (CPF/CNPJ) e chave Pix: copie como aparecem, inclusive mascarados (***.123.456-**).\\n- Não invente: campo que não está no arquivo fica vazio.\\n- confianca: baixa se o arquivo estiver ilegível, cortado ou parecer editado; explique em observacao.\";\nconst cfg = $('Config').first().json;\nconst saida = [];\nfor (let i = 0; i < $input.all().length; i++) {\n  const item = $input.all()[i];\n  const bin = item.binary?.data;\n  if (!bin) continue;\n  const buf = await this.helpers.getBinaryDataBuffer(i, 'data');\n  if (buf.length > 20 * 1024 * 1024) continue;  // grande demais para ser comprovante\n  const mime = (bin.mimeType || '').toLowerCase();\n  let bloco;\n  if (mime.includes('pdf') || $('Tem Etiqueta?').itemMatching(i).json.anexo?.pdf) {\n    bloco = { type: 'input_file', filename: 'comprovante.pdf',\n              file_data: 'data:application/pdf;base64,' + buf.toString('base64') };\n  } else if (/^image\\/(jpeg|png|gif|webp)$/.test(mime)) {\n    bloco = { type: 'input_image', detail: 'high', image_url: `data:${mime};base64,` + buf.toString('base64') };\n  } else {\n    continue;\n  }\n  const origem = $('Tem Etiqueta?').itemMatching(i).json;  // o HTTP trocou o json pelo arquivo\n  saida.push({ pairedItem: { item: i }, json: {\n    ...origem,\n    arquivo_hash: item.json.arquivo_hash,\n    formato: bloco.type === 'input_file' ? 'pdf' : 'imagem',\n    pedido: {\n      model: cfg.modelo,\n      input: [{ role: 'user', content: [bloco, { type: 'input_text', text: PROMPT }] }],\n      text: { format: { type: 'json_schema', name: 'comprovante', strict: true, schema: SCHEMA } },\n    },\n  } });\n}\nreturn saida;\n"
       },
-      "id": "0a5ae8c7-c500-4717-9855-60a1906c992d"
+      "id": "e742359a-e801-48c5-b236-f5c9ef103693"
     },
     {
-      "name": "Claude lê comprovante",
+      "name": "IA lê comprovante",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
@@ -225,33 +225,24 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "=https://api.anthropic.com/v1/messages",
+        "url": "=https://api.openai.com/v1/responses",
         "options": {
           "timeout": 120000
-        },
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "anthropic-version",
-              "value": "2026-10-21"
-            }
-          ]
         },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($json.pedido) }}",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth"
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi"
       },
       "credentials": {
-        "httpHeaderAuth": {
+        "openAiApi": {
           "id": "",
-          "name": "Anthropic x-api-key"
+          "name": "OpenAi account"
         }
       },
       "onError": "continueErrorOutput",
-      "id": "d33f2368-921a-47e8-97bd-e74b468ae720"
+      "id": "3d3ecd55-2321-4510-b93c-cb672e957531"
     },
     {
       "name": "Monta Comprovante",
@@ -262,9 +253,9 @@
         -160
       ],
       "parameters": {
-        "jsCode": "const saida = [];\n$input.all().forEach((item, i) => {\n  const origem = $('Monta Pedido Claude').itemMatching(i).json;\n  const r = item.json;\n  const texto = (r.content || []).find(c => c.type === 'text')?.text;\n  if (r.stop_reason !== 'end_turn' || !texto) {\n    saida.push({ pairedItem: { item: i }, json: { falha: true, origem, motivo: `Leitura incompleta (${r.stop_reason || 'sem resposta'})` } });\n    return;\n  }\n  let d;\n  try { d = JSON.parse(texto); } catch (e) {\n    saida.push({ pairedItem: { item: i }, json: { falha: true, origem, motivo: 'Resposta do Claude não é JSON' } });\n    return;\n  }\n  if (!d.eh_comprovante) return;  // foto comum: ignora em silêncio\n  const vazio = v => (v === undefined || v === null || String(v).trim() === '') ? '' : String(v).trim();\n  saida.push({ pairedItem: { item: i }, json: { origem, corpo: {\n    whatsapp: origem.whatsapp,\n    contato_nome: origem.contato_nome,\n    conversa_id: String(origem.conversa_id ?? ''),\n    mensagem_id: origem.mensagem_ref,\n    anexo_url: origem.anexo.url,\n    arquivo_hash: origem.arquivo_hash,\n    valor: d.valor > 0 ? Number(d.valor).toFixed(2) : null,\n    data_pagamento: /^\\d{4}-\\d{2}-\\d{2}$/.test(d.data_pagamento || '') ? d.data_pagamento : null,\n    id_transacao: vazio(d.id_transacao).replace(/\\s+/g, ''),\n    tipo: vazio(d.tipo),\n    pagador_nome: vazio(d.pagador_nome),\n    pagador_documento: vazio(d.pagador_documento),\n    recebedor_nome: vazio(d.recebedor_nome),\n    recebedor_documento: vazio(d.recebedor_documento),\n    recebedor_chave: vazio(d.recebedor_chave),\n    banco: vazio(d.pagador_banco),\n    dados_extraidos: { ...d, formato: origem.formato, modelo: r.model },\n  } } });\n});\nreturn saida;\n"
+        "jsCode": "const saida = [];\n$input.all().forEach((item, i) => {\n  const origem = $('Monta Pedido IA').itemMatching(i).json;\n  const r = item.json;\n  const partes = (r.output || []).filter(o => o.type === 'message').flatMap(o => o.content || []);\n  const recusa = partes.find(c => c.type === 'refusal');\n  const texto = partes.find(c => c.type === 'output_text')?.text;\n  if (r.status !== 'completed' || !texto) {\n    const motivo = recusa ? `IA recusou: ${recusa.refusal}`\n      : `Leitura incompleta (${r.status || 'sem resposta'}${r.incomplete_details?.reason ? ': ' + r.incomplete_details.reason : ''})`;\n    saida.push({ pairedItem: { item: i }, json: { falha: true, origem, motivo } });\n    return;\n  }\n  let d;\n  try { d = JSON.parse(texto); } catch (e) {\n    saida.push({ pairedItem: { item: i }, json: { falha: true, origem, motivo: 'Resposta da IA não é JSON' } });\n    return;\n  }\n  if (!d.eh_comprovante) return;  // foto comum: ignora em silêncio\n  const vazio = v => (v === undefined || v === null || String(v).trim() === '') ? '' : String(v).trim();\n  saida.push({ pairedItem: { item: i }, json: { origem, corpo: {\n    whatsapp: origem.whatsapp,\n    contato_nome: origem.contato_nome,\n    conversa_id: String(origem.conversa_id ?? ''),\n    mensagem_id: origem.mensagem_ref,\n    anexo_url: origem.anexo.url,\n    arquivo_hash: origem.arquivo_hash,\n    valor: d.valor > 0 ? Number(d.valor).toFixed(2) : null,\n    data_pagamento: /^\\d{4}-\\d{2}-\\d{2}$/.test(d.data_pagamento || '') ? d.data_pagamento : null,\n    id_transacao: vazio(d.id_transacao).replace(/\\s+/g, ''),\n    tipo: vazio(d.tipo),\n    pagador_nome: vazio(d.pagador_nome),\n    pagador_documento: vazio(d.pagador_documento),\n    recebedor_nome: vazio(d.recebedor_nome),\n    recebedor_documento: vazio(d.recebedor_documento),\n    recebedor_chave: vazio(d.recebedor_chave),\n    banco: vazio(d.pagador_banco),\n    dados_extraidos: { ...d, formato: origem.formato, modelo: r.model },\n  } } });\n});\nreturn saida;\n"
       },
-      "id": "c9f9baeb-0f64-4d69-9eb6-f0b4fb050953"
+      "id": "f235944a-8ff1-4483-a6dc-5b02ca45f117"
     },
     {
       "name": "Leu?",
@@ -284,7 +275,7 @@
           },
           "conditions": [
             {
-              "id": "6a2d00f2-163d-47f0-b1fd-6c9d85767c6b",
+              "id": "eb0bc6e5-0454-48ff-961a-d9081b34c8c7",
               "leftValue": "={{ $json.falha === true }}",
               "rightValue": "",
               "operator": {
@@ -299,7 +290,7 @@
         "looseTypeValidation": true,
         "options": {}
       },
-      "id": "4da60c12-4766-4549-885a-ef430a612bcc"
+      "id": "0fcb5e32-a982-45c5-bc0f-3ccf07a29c30"
     },
     {
       "name": "IPTV registra comprovante",
@@ -327,7 +318,7 @@
         "jsonBody": "={{ JSON.stringify($json.corpo) }}"
       },
       "onError": "continueErrorOutput",
-      "id": "991fb2bd-ec91-462b-aad6-740578db3f4c"
+      "id": "bef1623a-08dd-4517-9d96-c6fa52194314"
     },
     {
       "name": "Prepara Notas",
@@ -340,7 +331,7 @@
       "parameters": {
         "jsCode": "const cfg = $('Config').first().json;\nconst saida = [];\n$input.all().forEach((item, i) => {\n  const r = item.json;\n  const origem = $('Leu?').itemMatching(i).json.origem || {};\n  if (r.novo === false) return;  // webhook repetido: nota já foi postada\n  saida.push({ json: { conversa_id: origem.conversa_id, nota: r.nota, privada: true } });\n  if (cfg.responder_cliente && r.status === 'baixado') {\n    saida.push({ json: { conversa_id: origem.conversa_id, nota: cfg.mensagem_cliente, privada: false } });\n  }\n});\nreturn saida;\n"
       },
-      "id": "9673ffd6-c0dd-47cd-a539-5531c8077398"
+      "id": "a63dd4aa-6a7f-42ce-b34e-c91f89d30dac"
     },
     {
       "name": "CW Nota",
@@ -367,7 +358,7 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ content: $json.nota, message_type: 'outgoing', private: $json.privada }) }}"
       },
-      "id": "a59b1321-1e81-4bd2-9a23-69512a6735e4"
+      "id": "8d0cf1a0-8fc7-40d6-b965-07ffbd38d828"
     },
     {
       "name": "Prepara Falha",
@@ -381,7 +372,7 @@
         "jsCode": "let conversa = null;\ntry { conversa = $('Filtra Mensagem').first().json.conversa_id; } catch (e) {}\nconst j = $json;\nconst det = j.motivo || j.error?.message || j.message\n  || (typeof j.error === 'string' ? j.error : JSON.stringify(j).slice(0, 400));\nif (!conversa) return [];\nreturn [{ json: { conversa_id: conversa, privada: true,\n  nota: '⚠️ Não consegui processar o comprovante automaticamente. Confira e dê baixa manual.\\nMotivo: ' + det } }];\n",
         "mode": "runOnceForEachItem"
       },
-      "id": "044bba9e-86de-4fc8-85f9-c873a54b3c6f"
+      "id": "b3c4169a-43fb-4c28-ae4e-475968718204"
     },
     {
       "name": "CW Nota Falha",
@@ -408,7 +399,7 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ content: $json.nota, message_type: 'outgoing', private: true }) }}"
       },
-      "id": "735ef6b8-000a-432f-bc08-169a96eec7f2"
+      "id": "291b76f6-4c1d-4aab-bb7b-13959c74b1e1"
     }
   ],
   "connections": {
@@ -489,25 +480,25 @@
       "main": [
         [
           {
-            "node": "Monta Pedido Claude",
+            "node": "Monta Pedido IA",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Monta Pedido Claude": {
+    "Monta Pedido IA": {
       "main": [
         [
           {
-            "node": "Claude lê comprovante",
+            "node": "IA lê comprovante",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Claude lê comprovante": {
+    "IA lê comprovante": {
       "main": [
         [
           {

@@ -1,11 +1,11 @@
 """
-Gera o workflow do n8n: comprovante no WhatsApp (Chatwoot) → Claude lê → IPTV Manager dá baixa.
+Gera o workflow do n8n: comprovante no WhatsApp (Chatwoot) → OpenAI lê → IPTV Manager dá baixa.
 
     python gerar-workflow-comprovantes.py   →  Comprovantes-Chatwoot-IPTV.json (nesta pasta)
 
 Edite este gerador e regere; não edite o JSON à mão.
 Segredos não ficam aqui: o token do Chatwoot e o do IPTV vão no nó Config dentro do n8n,
-e a chave da Anthropic numa credencial "Header Auth" (nome x-api-key).
+e a chave da OpenAI na credencial "OpenAi" que o n8n já tem.
 """
 import json
 import os
@@ -14,7 +14,6 @@ import uuid
 AQUI = os.path.dirname(os.path.abspath(__file__))
 CFG = "$('Config').first().json"
 CW = "{{ " + CFG + ".chatwoot_url }}/api/v1/accounts/{{ " + CFG + ".account_id }}"
-ANT_VERSION = "2026-10-21"
 
 
 def nid():
@@ -58,9 +57,9 @@ def http(name, pos, method, url, headers=None, body=None, cred=None, on_error=No
     n = {"name": name, "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2,
          "position": pos, "parameters": p}
     if cred:
-        p["authentication"] = "genericCredentialType"
-        p["genericAuthType"] = "httpHeaderAuth"
-        n["credentials"] = {"httpHeaderAuth": {"id": "", "name": cred}}
+        p["authentication"] = "predefinedCredentialType"
+        p["nodeCredentialType"] = "openAiApi"
+        n["credentials"] = {"openAiApi": {"id": "", "name": cred}}
     if on_error:
         n["onError"] = on_error
     return n
@@ -89,8 +88,7 @@ w.add(note(
     "## Comprovantes → baixa no IPTV\n"
     "1. Preencha o nó **Config**: token do Chatwoot (Perfil › Token de acesso) e o "
     "`API_TOKEN_WHATSAPP` do IPTV.\n"
-    "2. No nó **Claude lê comprovante**, escolha a credencial *Header Auth* "
-    "com **Name** `x-api-key` e **Value** = chave da Anthropic.\n"
+    "2. No nó **IA lê comprovante**, escolha a sua credencial da **OpenAI**.\n"
     "3. Ative e cole a **Production URL** do webhook no Chatwoot: Configurações › Integrações › "
     "Webhooks, evento **Mensagem criada**.\n"
     "4. Coloque a etiqueta do Config (padrão `baixa-automatica`) na **conversa ou no contato** "
@@ -112,7 +110,7 @@ cfg_vals = [
     ("etiqueta", "baixa-automatica", "string"),
     ("iptv_url", "https://tv.rdmon.com", "string"),
     ("iptv_token", "COLE_AQUI_O_API_TOKEN_WHATSAPP_DO_IPTV", "string"),
-    ("modelo", "claude-sonnet-5-5", "string"),
+    ("modelo", "gpt-5.4-mini", "string"),
     ("responder_cliente", False, "boolean"),
     ("mensagem_cliente", "Pagamento recebido, obrigado! ✅", "string"),
 ]
@@ -222,7 +220,7 @@ PROMPT = (
     "- confianca: baixa se o arquivo estiver ilegível, cortado ou parecer editado; explique em observacao."
 )
 
-w.add(code("Monta Pedido Claude", [340, -80], r"""
+w.add(code("Monta Pedido IA", [340, -80], r"""
 const SCHEMA = """ + json.dumps(SCHEMA, ensure_ascii=False) + r""";
 const PROMPT = """ + json.dumps(PROMPT, ensure_ascii=False) + r""";
 const cfg = $('Config').first().json;
@@ -236,9 +234,10 @@ for (let i = 0; i < $input.all().length; i++) {
   const mime = (bin.mimeType || '').toLowerCase();
   let bloco;
   if (mime.includes('pdf') || $('Tem Etiqueta?').itemMatching(i).json.anexo?.pdf) {
-    bloco = { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: buf.toString('base64') } };
+    bloco = { type: 'input_file', filename: 'comprovante.pdf',
+              file_data: 'data:application/pdf;base64,' + buf.toString('base64') };
   } else if (/^image\/(jpeg|png|gif|webp)$/.test(mime)) {
-    bloco = { type: 'image', source: { type: 'base64', media_type: mime, data: buf.toString('base64') } };
+    bloco = { type: 'input_image', detail: 'high', image_url: `data:${mime};base64,` + buf.toString('base64') };
   } else {
     continue;
   }
@@ -246,38 +245,40 @@ for (let i = 0; i < $input.all().length; i++) {
   saida.push({ pairedItem: { item: i }, json: {
     ...origem,
     arquivo_hash: item.json.arquivo_hash,
-    formato: bloco.type === 'document' ? 'pdf' : 'imagem',
+    formato: bloco.type === 'input_file' ? 'pdf' : 'imagem',
     pedido: {
       model: cfg.modelo,
-      max_tokens: 1024,
-      messages: [{ role: 'user', content: [bloco, { type: 'text', text: PROMPT }] }],
-      output_config: { format: { type: 'json_schema', schema: SCHEMA } },
+      input: [{ role: 'user', content: [bloco, { type: 'input_text', text: PROMPT }] }],
+      text: { format: { type: 'json_schema', name: 'comprovante', strict: true, schema: SCHEMA } },
     },
   } });
 }
 return saida;
 """))
-w.link("SHA-256", "Monta Pedido Claude")
+w.link("SHA-256", "Monta Pedido IA")
 
-w.add(http("Claude lê comprovante", [560, -80], "POST", "https://api.anthropic.com/v1/messages",
-           headers=[("anthropic-version", ANT_VERSION)], body="$json.pedido",
-           cred="Anthropic x-api-key", on_error="continueErrorOutput"))
+w.add(http("IA lê comprovante", [560, -80], "POST", "https://api.openai.com/v1/responses",
+           body="$json.pedido", cred="OpenAi account", on_error="continueErrorOutput"))
 w.nodes[-1]["parameters"]["options"] = {"timeout": 120000}
-w.link("Monta Pedido Claude", "Claude lê comprovante")
+w.link("Monta Pedido IA", "IA lê comprovante")
 
 w.add(code("Monta Comprovante", [780, -160], r"""
 const saida = [];
 $input.all().forEach((item, i) => {
-  const origem = $('Monta Pedido Claude').itemMatching(i).json;
+  const origem = $('Monta Pedido IA').itemMatching(i).json;
   const r = item.json;
-  const texto = (r.content || []).find(c => c.type === 'text')?.text;
-  if (r.stop_reason !== 'end_turn' || !texto) {
-    saida.push({ pairedItem: { item: i }, json: { falha: true, origem, motivo: `Leitura incompleta (${r.stop_reason || 'sem resposta'})` } });
+  const partes = (r.output || []).filter(o => o.type === 'message').flatMap(o => o.content || []);
+  const recusa = partes.find(c => c.type === 'refusal');
+  const texto = partes.find(c => c.type === 'output_text')?.text;
+  if (r.status !== 'completed' || !texto) {
+    const motivo = recusa ? `IA recusou: ${recusa.refusal}`
+      : `Leitura incompleta (${r.status || 'sem resposta'}${r.incomplete_details?.reason ? ': ' + r.incomplete_details.reason : ''})`;
+    saida.push({ pairedItem: { item: i }, json: { falha: true, origem, motivo } });
     return;
   }
   let d;
   try { d = JSON.parse(texto); } catch (e) {
-    saida.push({ pairedItem: { item: i }, json: { falha: true, origem, motivo: 'Resposta do Claude não é JSON' } });
+    saida.push({ pairedItem: { item: i }, json: { falha: true, origem, motivo: 'Resposta da IA não é JSON' } });
     return;
   }
   if (!d.eh_comprovante) return;  // foto comum: ignora em silêncio
@@ -304,7 +305,7 @@ $input.all().forEach((item, i) => {
 });
 return saida;
 """))
-w.link("Claude lê comprovante", "Monta Comprovante", 0)
+w.link("IA lê comprovante", "Monta Comprovante", 0)
 
 w.add({"name": "Leu?", "type": "n8n-nodes-base.if", "typeVersion": 2.2, "position": [1000, -160],
        "parameters": {"conditions": {
@@ -341,7 +342,7 @@ w.add(http("CW Nota", [1660, -320], "POST",
            body="{ content: $json.nota, message_type: 'outgoing', private: $json.privada }"))
 w.link("Prepara Notas", "CW Nota")
 
-# Falhas: arquivo não baixou, Claude falhou, leitura ruim ou IPTV recusou → nota privada.
+# Falhas: arquivo não baixou, IA falhou, leitura ruim ou IPTV recusou → nota privada.
 w.add(code("Prepara Falha", [1440, 120], r"""
 let conversa = null;
 try { conversa = $('Filtra Mensagem').first().json.conversa_id; } catch (e) {}
@@ -353,7 +354,7 @@ return [{ json: { conversa_id: conversa, privada: true,
   nota: '⚠️ Não consegui processar o comprovante automaticamente. Confira e dê baixa manual.\nMotivo: ' + det } }];
 """, mode="runOnceForEachItem"))
 w.link("Baixa Arquivo", "Prepara Falha", 1)
-w.link("Claude lê comprovante", "Prepara Falha", 1)
+w.link("IA lê comprovante", "Prepara Falha", 1)
 w.link("Leu?", "Prepara Falha", 1)
 w.link("IPTV registra comprovante", "Prepara Falha", 1)
 
