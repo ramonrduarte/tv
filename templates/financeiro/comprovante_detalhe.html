@@ -65,6 +65,19 @@
       <p class="text-sm text-green-700 mb-3">Tudo conferiu.</p>
       {% endif %}
 
+      {% if sugestoes %}
+      <div class="mb-3">
+        <p class="text-xs text-slate-500 mb-1">Parecidos com o pagador do comprovante ({{ c.pagador_nome }}):</p>
+        <div class="border border-slate-200 rounded-lg divide-y divide-slate-100">
+          {% for p in sugestoes %}
+          <a href="?pessoa={{ p.chave }}" class="flex items-center justify-between px-3 py-2 text-sm hover:bg-blue-50 {% if p.chave == pessoa %}bg-blue-50{% endif %}">
+            <span><strong>{{ p.nome }}</strong> <span class="text-xs text-slate-400">{{ p.tipo }}{% if p.whatsapp %} · {{ p.whatsapp }}{% endif %}</span></span>
+            <span class="text-xs text-slate-500">{{ p.listas }} lista{{ p.listas|pluralize }} ativa{{ p.listas|pluralize }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
       <form method="get" class="flex gap-2 mb-2">
         <input type="text" name="busca" value="{{ busca }}" placeholder="Procurar pagador ou cliente pelo nome"
                class="flex-1 px-3 py-1.5 border border-slate-300 rounded-lg text-sm">
@@ -120,7 +133,14 @@
           </span>
         </label>
         {% endif %}
-        <button name="acao" value="aprovar" class="px-4 py-2 text-sm font-medium rounded-lg bg-green-600 text-white hover:bg-green-700">Dar baixa nas marcadas</button>
+        <div class="flex flex-wrap gap-2">
+          {% if abertas or plano.futuras %}
+          <button name="acao" value="aprovar" class="px-4 py-2 text-sm font-medium rounded-lg bg-green-600 text-white hover:bg-green-700">Dar baixa nas marcadas</button>
+          {% endif %}
+          {% if pode_salvar_numero and not numero_de_outro %}
+          <button name="acao" value="vincular" class="px-4 py-2 text-sm font-medium rounded-lg border border-blue-300 text-blue-700 hover:bg-blue-50">Só salvar o número</button>
+          {% endif %}
+        </div>
         {% else %}
         <p class="text-sm text-slate-500 mb-3">Pagador não encontrado pelo WhatsApp. Procure pelo nome acima e escolha quem pagou, ou rejeite.</p>
         {% endif %}

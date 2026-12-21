@@ -266,7 +266,8 @@ def comprovantes_lista(request):
 def comprovante_detalhe(request, pk):
     from .models import Comprovante
     from . import comprovantes as svc
-    from .baixa import buscar_pessoas, mensalidades_em_aberto, pessoa_pelo_whatsapp, salvar_numero
+    from .baixa import (buscar_pessoas, mensalidades_em_aberto, pessoa_pelo_whatsapp, salvar_numero,
+                        sugerir_pessoas)
 
     c = get_object_or_404(Comprovante, pk=pk)
     pessoa = (request.POST.get('pessoa') or request.GET.get('pessoa') or '').strip() or None
@@ -286,6 +287,11 @@ def comprovante_detalhe(request, pk):
                     salvou, texto = salvar_numero(c.whatsapp, pessoa, nome=c.contato_nome)
                     (messages.success if salvou else messages.warning)(request, texto)
                 return redirect('financeiro:comprovantes')
+        elif acao == 'vincular' and pessoa:
+            salvou, texto = salvar_numero(c.whatsapp, pessoa, nome=c.contato_nome)
+            (messages.success if salvou else messages.warning)(request, texto)
+            if salvou:
+                return redirect('financeiro:comprovante', pk=c.pk)
         elif acao == 'rejeitar':
             svc.rejeitar(c, request.user, request.POST.get('motivo', '').strip())
             messages.success(request, 'Comprovante rejeitado.')
@@ -306,6 +312,8 @@ def comprovante_detalhe(request, pk):
         'pessoa': pessoa or '',
         'busca': busca,
         'achados': buscar_pessoas(busca) if busca else [],
+        'sugestoes': (sugerir_pessoas(c.pagador_nome)
+                      if c.status == 'aguardando' and not dono_do_numero and not busca else []),
         'pode_salvar_numero': bool(pessoa and c.whatsapp and dono_do_numero != pessoa),
         'numero_de_outro': bool(pessoa and dono_do_numero and dono_do_numero != pessoa),
         'eh_pdf': eh_pdf,

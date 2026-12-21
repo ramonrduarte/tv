@@ -348,3 +348,31 @@ class VinculoPelaTelaTests(Base):
         r = self.client.post(reverse('clientes:numero_pagamento_remover', args=[n.pk]))
         self.assertRedirects(r, reverse('clientes:pagador_editar', args=[self.pagador.pk]))
         self.assertFalse(NumeroPagamento.objects.exists())
+
+    def test_sugere_pelo_nome_do_comprovante(self):
+        from financeiro.baixa import sugerir_pessoas
+        Cliente.objects.create(nome='Marilene de Amarante Rodrigues', whatsapp='51900000001')
+        Cliente.objects.create(nome='Marilene Souza', whatsapp='51900000002')
+        s = sugerir_pessoas('MARILENE DE AMARANTE RODRIGUES')
+        self.assertEqual(s[0]['nome'], 'Marilene de Amarante Rodrigues')
+        self.assertNotIn('Marilene Souza', [p['nome'] for p in s])
+        Pagador.objects.create(nome='José Antônio Silva')
+        self.assertEqual(sugerir_pessoas('JOSE ANTONIO DA SILVA')[0]['nome'], 'José Antônio Silva')
+        self.assertEqual(sugerir_pessoas(''), [])
+
+    def test_tela_mostra_sugestao_e_so_salvar_numero(self):
+        from clientes.models import NumeroPagamento
+        c, _ = self.enviar(pagador_nome='JOANA PAGADORA')
+        r = self.client.get(self.url(c))
+        self.assertEqual([p['chave'] for p in r.context['sugestoes']], [f'p{self.pagador.pk}'])
+        self.assertContains(r, 'Parecidos com o pagador do comprovante')
+        r = self.client.post(self.url(c), {'acao': 'vincular', 'pessoa': f'p{self.pagador.pk}'})
+        self.assertRedirects(r, self.url(c))
+        self.assertEqual(NumeroPagamento.objects.get().pagador, self.pagador)
+        c.refresh_from_db()
+        self.assertEqual(c.status, 'aguardando')
+        self.assertFalse(Mensalidade.objects.filter(status='pago').exists())
+        # Agora o número já identifica: sem sugestões e com as mensalidades da Joana
+        r = self.client.get(self.url(c))
+        self.assertEqual(r.context['sugestoes'], [])
+        self.assertEqual(r.context['nome_pagador'], 'Joana Pagadora')

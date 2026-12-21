@@ -132,6 +132,40 @@ def buscar_pessoas(texto, limite=15):
     return achados[:limite * 2]
 
 
+def sugerir_pessoas(nome_no_comprovante, limite=5):
+    """
+    Sugestões de pagador/cliente pelo nome lido no comprovante. Primeiro o nome
+    inteiro; se não achar, quem tem o primeiro e o último nome. Sem acento e
+    sem diferença de maiúsculas. Só sugere: quem escolhe é a pessoa na tela.
+    """
+    import unicodedata
+
+    def limpo(t):
+        t = unicodedata.normalize('NFKD', t or '')
+        return ''.join(c for c in t if not unicodedata.combining(c)).casefold().split()
+
+    partes = [p for p in limpo(nome_no_comprovante) if len(p) > 2 and p not in ('dos', 'das', 'de', 'da', 'do')]
+    if not partes:
+        return []
+    brutos = [p for p in (nome_no_comprovante or '').split() if len(p) > 2]
+    termos = {partes[0], partes[-1]} | ({brutos[0], brutos[-1]} if brutos else set())
+    candidatos = {}
+    for termo in termos:
+        for p in buscar_pessoas(termo, limite=50):
+            candidatos[p['chave']] = p
+    pontuados = []
+    for p in candidatos.values():
+        nome = limpo(p['nome'])
+        if not nome:
+            continue
+        acertos = sum(1 for x in partes if x in nome)
+        if nome[0] == partes[0] and acertos >= 2:
+            p = dict(p, acertos=acertos, exato=(acertos == len(partes) and len(nome) == len(partes)))
+            pontuados.append(p)
+    pontuados.sort(key=lambda p: (-p['exato'], -p['acertos'], p['nome']))
+    return pontuados[:limite]
+
+
 def salvar_numero(whatsapp, chave, nome=''):
     """
     Grava o WhatsApp como número de pagamento da pessoa escolhida.
