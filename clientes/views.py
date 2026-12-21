@@ -320,11 +320,13 @@ class ClienteListView(LoginRequiredMixin, ListView):
             filtro = 'todos'
         agrupar = agrupar_por_pagador if ver == 'pagador' else agrupar_por_cliente
         grupos = agrupar(ctx['clientes'], filtro)
+        contagens = {valor: (len(grupos) if valor == filtro else len(agrupar(ctx['clientes'], valor)))
+                     for valor, _ in self.FILTROS}
         ctx.update({
             'q': self.request.GET.get('q', ''),
             'ver': ver,
             'filtro': filtro,
-            'filtros': self.FILTROS,
+            'filtros': [(v, n, contagens[v]) for v, n in self.FILTROS],
             'grupos': grupos,
             'qtd_listas': sum(len(g['itens']) for g in grupos),
         })
@@ -464,6 +466,12 @@ def cliente_detalhe(request, pk):
         'atrasado': sum(1 for l in ativas if l.status_pagamento() == 'atrasado'),
         'pendente': sum(1 for l in ativas if l.status_pagamento() == 'pendente'),
     }
+    from financeiro.models import Mensalidade
+    abertas = Mensalidade.objects.filter(lista__in=ativas, status__in=['pendente', 'atrasado'])
+    resumo['valor_atrasado'] = sum(m.valor for m in abertas if m.status == 'atrasado')
+    resumo['valor_pendente'] = sum(m.valor for m in abertas if m.status == 'pendente')
+    resumo['mensal'] = sum(l.valor_mensalidade for l in ativas)
+    pagadores = list(dict.fromkeys(l.pagador for l in ativas if l.pagador_id))
 
     return render(request, 'clientes/detalhe.html', {
         'cliente': cliente,
@@ -472,6 +480,7 @@ def cliente_detalhe(request, pk):
         'renovaveis': [l for l in ativas if l.acesso_painel and not l.acesso_painel.lixeira],
         'meses_renovacao': (1, 2, 3, 6, 12),
         'resumo': resumo,
+        'pagadores': pagadores,
         'hoje': date.today(),
     })
 

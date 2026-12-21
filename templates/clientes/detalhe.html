@@ -4,158 +4,70 @@
 {% block page_title %}{{ cliente.nome }}{% endblock %}
 
 {% block header_actions %}
-<div class="flex items-center gap-2">
-  <a href="{% url 'clientes:editar' cliente.pk %}"
-     class="px-3 py-1.5 text-xs font-medium bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg transition">
-    Editar cliente
-  </a>
-  <form method="post" action="{% url 'clientes:alternar_ativo' cliente.pk %}">
-    {% csrf_token %}
-    <input type="hidden" name="next" value="{{ request.get_full_path }}" />
-    {% if cliente.ativo %}
-    <button type="submit"
-            class="px-3 py-1.5 text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg transition">
-      Inativar cliente
-    </button>
-    {% else %}
-    <button type="submit"
-            class="px-3 py-1.5 text-xs font-medium bg-green-50 hover:bg-green-100 text-green-700 rounded-lg transition">
-      Reativar cliente
-    </button>
-    {% endif %}
-  </form>
-  <a href="{% url 'listas:nova' %}?cliente={{ cliente.pk }}"
-     class="px-3 py-1.5 text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
-    + Nova Lista
-  </a>
+<a href="{% url 'clientes:editar' cliente.pk %}"
+   class="px-4 py-2.5 text-sm font-medium bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg shadow-sm transition">Editar</a>
+<a href="{% url 'listas:nova' %}?cliente={{ cliente.pk }}"
+   class="px-4 py-2.5 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-sm transition">+ Nova lista</a>
+<div x-data="{ m: false }" class="relative">
+  <button type="button" @click="m = !m" class="h-10 w-10 grid place-items-center rounded-lg border border-slate-300 text-slate-500 hover:bg-slate-50" title="Mais ações">
+    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+  </button>
+  <div x-show="m" x-cloak @click.outside="m = false" class="absolute right-0 z-30 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg text-sm">
+    <form method="post" action="{% url 'clientes:alternar_ativo' cliente.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+      <button type="submit" class="w-full text-left rounded-lg px-3 py-2 hover:bg-slate-100 {% if cliente.ativo %}text-yellow-700{% else %}text-green-700{% endif %}">{% if cliente.ativo %}Inativar cliente{% else %}Reativar cliente{% endif %}</button>
+    </form>
+  </div>
 </div>
 {% endblock %}
 
 {% block content %}
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-
-  <!-- ========== SIDEBAR ========== -->
-  <div class="lg:col-span-1 space-y-4">
-
-    <!-- Card principal do cliente -->
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-      <!-- Topo colorido com avatar -->
-      <div class="h-16 bg-gradient-to-r from-blue-500 to-blue-600"></div>
-      <div class="px-5 pb-5">
-        <div class="-mt-8 mb-3">
-          <div class="w-16 h-16 rounded-full bg-white border-4 border-white shadow-md flex items-center justify-center">
-            <span class="text-2xl font-bold text-blue-600">{{ cliente.nome|first|upper }}</span>
-          </div>
-        </div>
-        <h3 class="font-semibold text-slate-800 text-base leading-tight">{{ cliente.nome }}</h3>
-        {% if cliente.apelido %}
-        <p class="text-xs text-slate-400 mt-0.5">{{ cliente.apelido }}</p>
+<!-- Faixa do cliente -->
+<div class="bg-white rounded-2xl border border-slate-200 p-5 mb-6">
+  <div class="flex flex-wrap items-center gap-4">
+    <span class="h-16 w-16 flex-shrink-0 rounded-full bg-blue-50 text-blue-700 grid place-items-center text-2xl font-semibold">{{ cliente.nome|first|upper }}</span>
+    <div class="flex-1 min-w-[220px]">
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 class="text-lg font-semibold text-slate-900">{{ cliente.nome }}</h2>
+        {% if cliente.ativo %}
+        <span class="text-xs px-2 py-0.5 bg-green-50 text-green-700 rounded-full font-medium">Ativo</span>
+        {% else %}
+        <span class="text-xs px-2 py-0.5 bg-slate-100 text-slate-500 rounded-full font-medium">Inativo</span>
         {% endif %}
-        <div class="mt-2">
-          {% if cliente.ativo %}
-          <span class="inline-flex items-center gap-1 text-xs px-2 py-0.5 bg-green-100 text-green-700 rounded-full font-medium">
-            <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> Ativo
-          </span>
-          {% else %}
-          <span class="inline-flex items-center gap-1 text-xs px-2 py-0.5 bg-slate-100 text-slate-500 rounded-full font-medium">
-            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Inativo
-          </span>
-          {% endif %}
-        </div>
       </div>
-
-      <!-- Dados de contato -->
-      <div class="border-t border-slate-100 px-5 py-3 flex items-center justify-between">
-        <div>
-          <p class="text-xs text-slate-400">WhatsApp</p>
-          <p class="text-sm font-medium text-slate-700">{{ cliente.whatsapp }}</p>
-        </div>
-        <a href="https://wa.me/55{{ cliente.whatsapp|cut:' '|cut:'('|cut:')'|cut:'-' }}"
-           target="_blank"
-           class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-          </svg>
-          Abrir
-        </a>
-      </div>
-
-{% with numeros=cliente.numeros_pagamento.all %}{% if numeros %}
-      <div class="border-t border-slate-100 px-5 py-3">
-        <p class="text-xs text-slate-400 mb-1">Outros números que pagam</p>
-        <ul class="space-y-1">
-          {% for n in numeros %}
-          <li class="flex items-center justify-between gap-2 text-sm text-slate-700">
-            <span>{{ n.whatsapp }}{% if n.nome %} <span class="text-xs text-slate-400">({{ n.nome }})</span>{% endif %}</span>
-            <form method="post" action="{% url 'clientes:numero_pagamento_remover' n.pk %}" onsubmit="return confirm('Desvincular este número?')">
-              {% csrf_token %}
-              <button class="text-xs text-red-600 hover:underline">Desvincular</button>
-            </form>
-          </li>
-          {% endfor %}
-        </ul>
-      </div>
-      {% endif %}{% endwith %}
-
-      {% if cliente.notas %}
-      <div class="border-t border-slate-100 px-5 py-3">
-        <p class="text-xs text-slate-400 mb-1">Observações</p>
-        <p class="text-sm text-slate-600">{{ cliente.notas }}</p>
-      </div>
+      <p class="text-sm text-slate-500 mt-0.5">
+        {% if cliente.apelido %}{{ cliente.apelido }} · {% endif %}{{ cliente.whatsapp|default:"sem WhatsApp" }} · cliente desde {{ cliente.criado_em|date:"m/Y" }}
+        {% if pagadores %} · pago por {% for p in pagadores %}<a href="{% url 'clientes:pagador_editar' p.pk %}" class="text-blue-600 hover:underline">{{ p.nome }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      {% if resumo.valor_atrasado %}
+      <span class="px-3 py-1.5 rounded-full bg-red-50 text-red-600 text-sm font-medium">R$ {{ resumo.valor_atrasado|floatformat:2 }} em atraso</span>
+      {% elif resumo.valor_pendente %}
+      <span class="px-3 py-1.5 rounded-full bg-yellow-50 text-yellow-700 text-sm font-medium">R$ {{ resumo.valor_pendente|floatformat:2 }} a vencer</span>
+      {% elif resumo.ativas %}
+      <span class="px-3 py-1.5 rounded-full bg-green-50 text-green-700 text-sm font-medium">Tudo em dia</span>
       {% endif %}
-
-      <div class="border-t border-slate-100 px-5 py-3">
-        <p class="text-xs text-slate-400">Cliente desde</p>
-        <p class="text-sm text-slate-600">{{ cliente.criado_em|date:"d/m/Y" }}</p>
-      </div>
+      {% if cliente.whatsapp %}
+      <a href="https://wa.me/55{{ cliente.whatsapp|cut:' '|cut:'('|cut:')'|cut:'-' }}" target="_blank"
+         class="inline-flex items-center gap-1.5 px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm rounded-lg font-medium transition">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WhatsApp
+      </a>
+      {% endif %}
     </div>
+  </div>
+</div>
 
-    <!-- Card de resumo financeiro -->
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-      <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Resumo</h3>
-      <div class="space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-sm text-slate-600">Listas ativas</span>
-          <span class="text-sm font-semibold text-slate-800">{{ resumo.ativas }}</span>
-        </div>
-        {% if resumo.em_dia %}
-        <div class="flex items-center justify-between">
-          <span class="text-sm text-slate-600">Em dia</span>
-          <span class="inline-flex items-center gap-1 text-xs font-semibold text-green-700 bg-green-50 px-2 py-0.5 rounded-full">
-            <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> {{ resumo.em_dia }}
-          </span>
-        </div>
-        {% endif %}
-        {% if resumo.pendente %}
-        <div class="flex items-center justify-between">
-          <span class="text-sm text-slate-600">Pendente</span>
-          <span class="inline-flex items-center gap-1 text-xs font-semibold text-yellow-700 bg-yellow-50 px-2 py-0.5 rounded-full">
-            <span class="w-1.5 h-1.5 rounded-full bg-yellow-500"></span> {{ resumo.pendente }}
-          </span>
-        </div>
-        {% endif %}
-        {% if resumo.atrasado %}
-        <div class="flex items-center justify-between">
-          <span class="text-sm text-slate-600">Atrasado</span>
-          <span class="inline-flex items-center gap-1 text-xs font-semibold text-red-700 bg-red-50 px-2 py-0.5 rounded-full">
-            <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> {{ resumo.atrasado }}
-          </span>
-        </div>
-        {% endif %}
-        {% if resumo.ativas == 0 %}
-        <p class="text-sm text-slate-400 italic">Nenhuma lista ativa.</p>
-        {% endif %}
-      </div>
-    </div>
-
-  </div><!-- fim sidebar -->
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
 
   <!-- ========== LISTAS ========== -->
-  <div class="lg:col-span-2 space-y-4" x-data="{ mostrarInativas: false }">
+  <div class="xl:col-span-2 space-y-4" x-data="{ mostrarInativas: false }">
 
     <div class="flex items-center justify-between">
-      <h2 class="text-sm font-semibold text-slate-700">
-        Listas de Canais
+      <h2 class="font-semibold text-slate-900">
+        Listas de canais
         <span class="ml-1 text-xs font-normal text-slate-400">({{ listas|length }})</span>
       </h2>
       {% if listas|length > 1 %}
@@ -169,10 +81,10 @@
 
     {% if renovaveis %}
     <form method="post" action="{% url 'conferencia:renovar_conferir' %}"
-          class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+          class="bg-white rounded-2xl border border-slate-200 p-5">
       {% csrf_token %}
       <input type="hidden" name="voltar" value="{% url 'clientes:detalhe' cliente.pk %}">
-      <h3 class="text-sm font-semibold text-slate-800 mb-2">Renovar nos painéis</h3>
+      <h3 class="font-semibold text-slate-900 mb-2">Renovar nos painéis</h3>
       <div class="space-y-1.5 mb-3">
         {% for lista in renovaveis %}
         <label class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-slate-700 cursor-pointer">
@@ -195,52 +107,37 @@
 
     {% for lista in listas %}
     {% with status=lista.status_pagamento %}
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden"
+    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden"
          x-data="{ aberto: {% if listas|length == 1 %}true{% else %}false{% endif %} }"
          @listas-abrir.window="aberto = $event.detail">
 
       <!-- Cabeçalho da lista: clique para abrir ou recolher -->
-      <div class="px-5 py-3 flex items-center justify-between gap-3 bg-slate-50 cursor-pointer select-none"
+      <div class="px-5 py-4 flex flex-wrap items-center gap-3 cursor-pointer select-none"
            :class="aberto ? 'border-b border-slate-100' : ''"
            @click="if (!$event.target.closest('a')) aberto = !aberto">
-        <div class="flex items-center gap-2 flex-wrap min-w-0">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 flex-shrink-0 transition-transform" :class="aberto ? 'rotate-90' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-          <a href="{% url 'listas:detalhe' lista.pk %}"
-             class="font-semibold text-slate-800 hover:text-blue-600 text-sm transition">{{ lista.nome }}</a>
-          {% if not lista.ativa %}
-          <span class="text-xs px-1.5 py-0.5 bg-slate-200 text-slate-500 rounded font-medium">Inativa</span>
-          {% endif %}
-          {% if lista.em_teste %}
-          <span class="text-xs px-1.5 py-0.5 bg-amber-100 text-amber-700 rounded font-medium">Em Teste</span>
-          {% endif %}
+        <div class="flex-1 min-w-[200px]">
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="{% url 'listas:detalhe' lista.pk %}" class="font-semibold text-slate-900 hover:text-blue-600 transition">{{ lista.nome }}</a>
+            <span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-500"><span class="font-mono text-slate-700">{{ lista.usuario }}</span>{% if lista.servidor %} · {{ lista.servidor.nome }}{% endif %} · {{ lista.num_telas }} tela{{ lista.num_telas|pluralize:"s" }}</span>
+            {% if lista.em_teste %}<span class="text-xs px-2 py-0.5 bg-yellow-50 text-yellow-700 rounded-full font-medium">Em teste</span>{% endif %}
+          </div>
+          <p class="text-xs text-slate-400 mt-1">
+            {% for la in lista.apps.all %}{{ la.app.nome }}{% if la.aparelho %} ({{ la.aparelho }}){% endif %}{% if not forloop.last %} · {% endif %}{% empty %}Sem app cadastrado{% endfor %}
+            {% if lista.pagador %} · paga: {{ lista.pagador.nome }}{% endif %}
+            {% if lista.acesso_painel and lista.acesso_painel.validade %} · painel vence {{ lista.acesso_painel.validade|date:"d/m/Y" }}{% endif %}
+          </p>
         </div>
-        {% if status == 'em_dia' %}
-        <span class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full font-medium bg-green-100 text-green-700">
-          <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> Em dia
+        {% with prox=lista.proxima_data_vencimento %}{% if prox %}
+        <div class="text-right text-sm leading-tight">
+          <p class="text-xs text-slate-400">Mensalidade</p>
+          <p class="font-medium {% if status == 'atrasado' %}text-red-600{% else %}text-slate-700{% endif %}">{{ prox|date:"d/m/Y" }}</p>
+        </div>
+        {% endif %}{% endwith %}
+        <span class="text-xs px-2.5 py-1 rounded-full font-medium
+          {% if status == 'em_dia' %}bg-green-50 text-green-700{% elif status == 'atrasado' %}bg-red-50 text-red-600{% elif status == 'pendente' %}bg-yellow-50 text-yellow-700{% else %}bg-slate-100 text-slate-500{% endif %}">
+          {% if status == 'em_dia' %}Em dia{% elif status == 'atrasado' %}Atrasado{% elif status == 'pendente' %}Pendente{% else %}Sem registro{% endif %}
         </span>
-        {% elif status == 'atrasado' %}
-        <span class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full font-medium bg-red-100 text-red-700">
-          <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Atrasado
-        </span>
-        {% elif status == 'pendente' %}
-        <span class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full font-medium bg-yellow-100 text-yellow-700">
-          <span class="w-1.5 h-1.5 rounded-full bg-yellow-500"></span> Pendente
-        </span>
-        {% else %}
-        <span class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full font-medium bg-slate-100 text-slate-500">
-          <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Sem registro
-        </span>
-        {% endif %}
-      </div>
-
-      <!-- Resumo quando recolhida -->
-      <div x-show="!aberto" class="px-5 pb-3 -mt-1 bg-slate-50 text-xs text-slate-500 flex flex-wrap gap-x-3 gap-y-0.5"
-           {% if listas|length == 1 %}style="display:none"{% endif %}>
-        <span class="font-mono">{{ lista.usuario }}</span>
-        {% if lista.servidor %}<span>{{ lista.servidor.nome }}</span>{% endif %}
-        {% if lista.acesso_painel and lista.acesso_painel.validade %}<span>Painel vence {{ lista.acesso_painel.validade|date:"d/m/Y" }}</span>{% endif %}
-        {% with prox=lista.proxima_data_vencimento %}{% if prox %}<span>Mensalidade {{ prox|date:"d/m/Y" }}</span>{% endif %}{% endwith %}
-        {% if lista.pagador %}<span>Paga: {{ lista.pagador.nome }}</span>{% endif %}
+        <svg class="h-5 w-5 text-slate-400 flex-shrink-0 transition-transform" :class="aberto ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
       </div>
 
       <div x-show="aberto" {% if listas|length != 1 %}style="display:none"{% endif %}>
@@ -343,29 +240,15 @@
 
       <!-- Histórico de pagamento -->
       {% if lista.historico_pagamento %}
-      <div class="px-5 py-3 border-b border-slate-100">
-        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Histórico de Pagamento</p>
-        <div class="flex items-end gap-2 flex-wrap">
+      <div class="px-5 py-4 border-b border-slate-100">
+        <p class="text-xs font-medium text-slate-500 uppercase tracking-wide mb-2">Últimas mensalidades</p>
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
           {% for m in lista.historico_pagamento %}
-          <div class="flex flex-col items-center gap-1" title="{{ m.get_status_display }} — venc. {{ m.vencimento|date:'d/m/Y' }}{% if m.data_pagamento %} · pago em {{ m.data_pagamento|date:'d/m/Y' }}{% endif %}">
-            <span class="text-xs text-slate-400 leading-none">{{ m.vencimento|date:"M/y" }}</span>
-            {% if m.status == 'pago' %}
-            <span class="w-9 h-9 rounded-full bg-green-50 border-2 border-green-400 flex items-center justify-center shadow-sm">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-            </span>
-            {% elif m.status == 'atrasado' %}
-            <span class="w-9 h-9 rounded-full bg-red-50 border-2 border-red-400 flex items-center justify-center shadow-sm">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </span>
-            {% elif m.status == 'pendente' %}
-            <span class="w-9 h-9 rounded-full bg-yellow-50 border-2 border-yellow-400 flex items-center justify-center shadow-sm">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            </span>
-            {% else %}
-            <span class="w-9 h-9 rounded-full bg-slate-100 border-2 border-slate-300 flex items-center justify-center shadow-sm">
-              <span class="text-xs text-slate-400">—</span>
-            </span>
-            {% endif %}
+          <div class="rounded-lg px-2 py-2 text-center text-xs
+            {% if m.status == 'pago' %}bg-green-50 text-green-700{% elif m.status == 'atrasado' %}bg-red-50 text-red-600{% elif m.status == 'pendente' %}bg-yellow-50 text-yellow-700{% else %}bg-slate-100 text-slate-500{% endif %}"
+               title="{{ m.get_status_display }} — venc. {{ m.vencimento|date:'d/m/Y' }}{% if m.data_pagamento %} · pago em {{ m.data_pagamento|date:'d/m/Y' }}{% endif %}">
+            <p class="font-semibold">{{ m.vencimento|date:"M/y" }}</p>
+            <p>{% if m.status == 'pago' %}pago{% if m.data_pagamento %} {{ m.data_pagamento|date:"d/m" }}{% endif %}{% else %}{{ m.get_status_display|lower }}{% endif %}</p>
           </div>
           {% endfor %}
         </div>
@@ -436,38 +319,30 @@
       {% endif %}
 
       <!-- Ações -->
-      <div class="px-5 py-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs text-slate-400">Financeiro</span>
-          {% if lista.mensalidade_pendente %}
-          <button type="button"
-                  onclick="abrirModalPagar('{% url 'financeiro:pagar' lista.mensalidade_pendente.pk %}', '{% url 'clientes:detalhe' cliente.pk %}')"
-                  class="text-xs px-2.5 py-1.5 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition">Pagar</button>
-          {% endif %}
-          <a href="{% url 'financeiro:nova' %}?lista={{ lista.pk }}"
-             class="text-xs px-2.5 py-1.5 bg-green-50 hover:bg-green-100 text-green-700 rounded-lg font-medium transition">+ Mensalidade</a>
-        </div>
-        {% if lista.acesso_painel %}
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs text-slate-400">Painel</span>
-          <a href="{% url 'conferencia:acesso_editar' lista.pk %}?voltar={% url 'clientes:detalhe' cliente.pk %}"
-             class="text-xs px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium transition">Alterar usuário ou senha</a>
-        </div>
+      <div class="px-5 py-3 flex flex-wrap items-center gap-2">
+        {% if lista.mensalidade_pendente %}
+        <button type="button"
+                onclick="abrirModalPagar('{% url 'financeiro:pagar' lista.mensalidade_pendente.pk %}', '{% url 'clientes:detalhe' cliente.pk %}')"
+                class="text-sm px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition">Registrar pagamento</button>
         {% endif %}
-        <div class="flex flex-wrap items-center gap-2 sm:ml-auto">
-          <span class="text-xs text-slate-400">Lista</span>
-          <a href="{% url 'listas:detalhe' lista.pk %}"
-             class="text-xs px-2.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-lg font-medium transition">Ver detalhes</a>
-          <a href="{% url 'listas:editar' lista.pk %}"
-             class="text-xs px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg font-medium transition">Editar</a>
-          <a href="{% url 'listas:app_adicionar' lista.pk %}"
-             class="text-xs px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg font-medium transition">+ App</a>
-          <form method="post" action="{% url 'listas:alternar_ativa' lista.pk %}">
-            {% csrf_token %}
-            <input type="hidden" name="next" value="{% url 'clientes:detalhe' cliente.pk %}" />
-            <button type="submit"
-                    class="text-xs px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg font-medium transition">Inativar</button>
-          </form>
+        <a href="{% url 'financeiro:nova' %}?lista={{ lista.pk }}"
+           class="text-sm px-3 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg font-medium transition">+ Mensalidade</a>
+        {% if lista.acesso_painel %}
+        <a href="{% url 'conferencia:acesso_editar' lista.pk %}?voltar={% url 'clientes:detalhe' cliente.pk %}"
+           class="text-sm px-3 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg font-medium transition">Alterar usuário ou senha</a>
+        {% endif %}
+        <div x-data="{ m: false }" class="relative sm:ml-auto">
+          <button type="button" @click="m = !m" class="text-sm px-3 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg font-medium transition">Mais ▾</button>
+          <div x-show="m" x-cloak @click.outside="m = false" class="absolute right-0 bottom-full mb-2 z-30 w-44 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg text-sm">
+            <a href="{% url 'listas:detalhe' lista.pk %}" class="block rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100">Ver detalhes</a>
+            <a href="{% url 'listas:editar' lista.pk %}" class="block rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100">Editar lista</a>
+            <a href="{% url 'listas:app_adicionar' lista.pk %}" class="block rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100">+ App</a>
+            <form method="post" action="{% url 'listas:alternar_ativa' lista.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{% url 'clientes:detalhe' cliente.pk %}" />
+              <button type="submit" class="w-full text-left rounded-lg px-3 py-2 text-yellow-700 hover:bg-slate-100">Inativar lista</button>
+            </form>
+          </div>
         </div>
       </div>
       </div>
@@ -536,6 +411,50 @@
     {% endif %}
 
   </div><!-- fim listas -->
+
+  <!-- ========== COLUNA LATERAL ========== -->
+  <div class="space-y-4">
+    <div class="bg-white rounded-2xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-900 mb-3">Resumo</h3>
+      <dl class="space-y-2.5 text-sm">
+        <div class="flex justify-between"><dt class="text-slate-500">Listas ativas</dt><dd class="font-semibold text-slate-800">{{ resumo.ativas }}</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-500">Mensal</dt><dd class="font-semibold text-slate-800">R$ {{ resumo.mensal|floatformat:2 }}</dd></div>
+        {% if resumo.em_dia %}<div class="flex justify-between"><dt class="text-slate-500">Em dia</dt><dd class="text-xs font-semibold text-green-700 bg-green-50 px-2 py-0.5 rounded-full">{{ resumo.em_dia }}</dd></div>{% endif %}
+        {% if resumo.pendente %}<div class="flex justify-between"><dt class="text-slate-500">Pendente</dt><dd class="text-xs font-semibold text-yellow-700 bg-yellow-50 px-2 py-0.5 rounded-full">{{ resumo.pendente }}</dd></div>{% endif %}
+        {% if resumo.atrasado %}<div class="flex justify-between"><dt class="text-slate-500">Atrasado</dt><dd class="text-xs font-semibold text-red-600 bg-red-50 px-2 py-0.5 rounded-full">{{ resumo.atrasado }}</dd></div>{% endif %}
+      </dl>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-900 mb-3">Quem paga</h3>
+      {% if pagadores %}
+      {% for p in pagadores %}<p class="text-sm"><a href="{% url 'clientes:pagador_editar' p.pk %}" class="font-medium text-slate-800 hover:text-blue-600">{{ p.nome }}</a> <span class="text-slate-400">· {{ p.whatsapp|default:"sem WhatsApp" }}</span></p>{% endfor %}
+      {% else %}
+      <p class="text-sm text-slate-600">O próprio cliente</p>
+      {% endif %}
+      {% with numeros=cliente.numeros_pagamento.all %}{% if numeros %}
+      <p class="text-xs text-slate-400 mt-4 mb-1">Outros números que pagam</p>
+      <ul class="space-y-1">
+        {% for n in numeros %}
+        <li class="flex items-center justify-between gap-2 text-sm text-slate-700">
+          <span>{{ n.whatsapp }}{% if n.nome %} <span class="text-xs text-slate-400">({{ n.nome }})</span>{% endif %}</span>
+          <form method="post" action="{% url 'clientes:numero_pagamento_remover' n.pk %}" onsubmit="return confirm('Desvincular este número?')">
+            {% csrf_token %}
+            <button class="text-xs text-red-600 hover:underline">Desvincular</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}{% endwith %}
+    </div>
+
+    {% if cliente.notas %}
+    <div class="bg-white rounded-2xl border border-slate-200 p-5">
+      <h3 class="font-semibold text-slate-900 mb-2">Observações</h3>
+      <p class="text-sm text-slate-600 whitespace-pre-line">{{ cliente.notas }}</p>
+    </div>
+    {% endif %}
+  </div>
 
 </div>
 

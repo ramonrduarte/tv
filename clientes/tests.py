@@ -102,7 +102,8 @@ class TelasTests(Base):
         resposta = self.client.get(reverse('clientes:lista'))
         self.assertContains(resposta, 'Clouddy (Quarto)')
         self.assertContains(resposta, 'paga por Marta Souza')
-        self.assertContains(resposta, 'Bit e Warez')
+        grupo = [g for g in resposta.context['grupos'] if g['nome'] == self.l_casa.cliente.nome][0]
+        self.assertEqual(grupo['servidores'], 'Bit e Warez')
 
     def test_clientes_por_pagador_e_busca_por_pagador(self):
         resposta = self.client.get(reverse('clientes:lista'), {'ver': 'pagador', 'q': 'Marta'})

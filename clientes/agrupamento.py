@@ -78,6 +78,15 @@ def _passa_filtro(item, filtro):
     return filtro == 'todos' or item['chave'] == filtro
 
 
+def _totais(grupo):
+    """Próximo vencimento em aberto e soma das mensalidades, para a tabela de clientes."""
+    abertas = [i['aberta'] for i in grupo['itens'] if i['aberta']]
+    grupo['proximo'] = min(abertas, key=lambda m: m.vencimento) if abertas else None
+    grupo['mensal'] = sum((i['lista'].valor_mensalidade or 0) for i in grupo['itens'] if i['lista'].ativa)
+    grupo['qtd_abertas'] = len(abertas)
+    return grupo
+
+
 def agrupar_por_cliente(clientes, filtro='todos'):
     grupos = []
     for cliente in clientes:
@@ -94,6 +103,7 @@ def agrupar_por_cliente(clientes, filtro='todos'):
             'cor': pior['cor'] if pior else 'gray',
             'servidores': _servidores(itens),
         })
+        _totais(grupos[-1])
     return grupos
 
 
@@ -114,4 +124,7 @@ def agrupar_por_pagador(clientes, filtro='todos'):
         grupo['cor'] = pior['cor']
         grupo['servidores'] = _servidores(grupo['itens'])
         grupo['qtd_clientes'] = len({i['lista'].cliente_id for i in grupo['itens']})
+        primeira = grupo['itens'][0]['lista']
+        grupo['whatsapp'] = primeira.pagador.whatsapp if primeira.pagador_id else primeira.cliente.whatsapp
+        _totais(grupo)
     return resultado
