@@ -6,56 +6,56 @@
 
 {% block header_actions %}
 <a href="{% url 'listas:nova' %}"
-   class="px-3 py-1.5 text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
-  + Nova Lista
+   class="px-4 py-2.5 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-sm transition">
+  + Nova lista
 </a>
 {% endblock %}
 
 {% block content %}
-<!-- Filtros -->
-<form method="get" class="mb-4 flex gap-2">
-  <input type="text" name="q" value="{{ q }}" placeholder="Buscar por nome ou cliente..."
-         class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-  <select name="status" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-    <option value="">Todas</option>
-    <option value="ativa" {% if status_filtro == 'ativa' %}selected{% endif %}>Ativas</option>
-    <option value="inativa" {% if status_filtro == 'inativa' %}selected{% endif %}>Inativas</option>
-  </select>
-  <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition">
-    Filtrar
-  </button>
-  {% if q or status_filtro %}
-  <a href="{% url 'listas:lista' %}" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-300 transition">
-    Limpar
-  </a>
-  {% endif %}
-</form>
+<div class="bg-white rounded-2xl border border-slate-200">
+<div class="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-slate-100">
+  <div class="flex rounded-lg bg-slate-100 p-0.5">
+    {% for val, nome in status_abas %}
+    <a href="?status={{ val }}{% if q %}&q={{ q|urlencode }}{% endif %}"
+       class="rounded-md px-3 py-2 text-sm font-medium transition {% if status_filtro == val %}bg-white text-slate-900 shadow-sm{% else %}text-slate-500 hover:text-slate-800{% endif %}">{{ nome }}</a>
+    {% endfor %}
+  </div>
+  <form method="get" class="flex-1 min-w-[220px] flex gap-2">
+    <input type="hidden" name="status" value="{{ status_filtro }}" />
+    <div class="relative flex-1">
+      <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      <input type="text" name="q" value="{{ q }}" placeholder="Nome da lista ou cliente"
+             class="h-10 w-full pl-9 pr-3 bg-transparent border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-600/10" />
+    </div>
+    {% if q or status_filtro %}<a href="{% url 'listas:lista' %}" class="h-10 px-3 grid place-items-center rounded-lg border border-slate-200 text-sm text-slate-600 hover:bg-slate-50">Limpar</a>{% endif %}
+  </form>
+</div>
+<div class="overflow-x-auto">
 
-<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-  <table class="w-full text-sm">
+  <table class="w-full text-sm whitespace-nowrap">
     <thead>
-      <tr class="border-b border-slate-100 bg-slate-50">
+      <tr class="border-b border-slate-100">
         {% sort_url 'nome' as url_nome %}{% sort_url 'cliente' as url_cliente %}{% sort_url 'servidor' as url_servidor %}{% sort_url 'telas' as url_telas %}{% sort_url 'atualizacao' as url_atu %}
-        <th class="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">
+        <th class="text-left px-5 py-3 text-xs font-medium text-slate-500">
           <a href="{{ url_nome }}" class="hover:text-slate-800 flex items-center gap-1">Lista {% sort_icon 'nome' %}</a>
         </th>
-        <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">
+        <th class="text-left px-4 py-3 text-xs font-medium text-slate-500">
           <a href="{{ url_cliente }}" class="hover:text-slate-800 flex items-center gap-1">Cliente {% sort_icon 'cliente' %}</a>
         </th>
-        <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">
+        <th class="text-left px-4 py-3 text-xs font-medium text-slate-500">
           <a href="{{ url_servidor }}" class="hover:text-slate-800 flex items-center gap-1">Servidor {% sort_icon 'servidor' %}</a>
         </th>
-        <th class="text-center px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">
+        <th class="text-center px-4 py-3 text-xs font-medium text-slate-500">
           <a href="{{ url_telas }}" class="hover:text-slate-800 flex items-center justify-center gap-1">Telas {% sort_icon 'telas' %}</a>
         </th>
-        <th class="text-center px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</th>
-        <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">
+        <th class="text-center px-4 py-3 text-xs font-medium text-slate-500">Status</th>
+        <th class="text-left px-4 py-3 text-xs font-medium text-slate-500">
           <a href="{{ url_atu }}" class="hover:text-slate-800 flex items-center gap-1">Últ. atualização {% sort_icon 'atualizacao' %}</a>
         </th>
-        <th class="text-right px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Ações</th>
+        <th class="px-3 py-3 w-12"></th>
       </tr>
     </thead>
-    <tbody class="divide-y divide-slate-50">
+    <tbody class="divide-y divide-slate-100">
       {% for lista in listas %}
       {% with status=lista.status_pagamento %}
       <tr class="hover:bg-slate-50 transition-colors">
@@ -72,11 +72,11 @@
             {{ lista.cliente.nome }}
           </a>
         </td>
-        <td class="px-4 py-3.5 text-slate-500 text-xs">{{ lista.servidor.nome|default:"—" }}</td>
+        <td class="px-4 py-3.5"><span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{{ lista.servidor.nome|default:"—" }}</span></td>
         <td class="px-4 py-3.5 text-center text-slate-600">{{ lista.num_telas }}</td>
         <td class="px-4 py-3.5 text-center">
           {% if status == 'atrasado' %}
-            <span class="px-2 py-0.5 text-xs font-medium bg-red-100 text-red-700 rounded-full">Atrasado</span>
+            <span class="px-2.5 py-0.5 text-xs font-medium bg-red-50 text-red-600 rounded-full">Atrasado</span>
           {% elif status == 'sem_registro' %}
             <span class="px-2 py-0.5 text-xs font-medium bg-slate-100 text-slate-500 rounded-full">Sem registro</span>
           {% endif %}
@@ -84,38 +84,22 @@
         <td class="px-4 py-3.5 text-slate-500 text-xs">
           {{ lista.ultima_atualizacao|date:"d/m/Y"|default:"—" }}
         </td>
-        <td class="px-5 py-3.5 text-right">
-          <div class="flex items-center justify-end gap-2">
-            <a href="{% url 'listas:detalhe' lista.pk %}"
-               class="text-xs px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-medium transition">
-              Ver
-            </a>
-            <a href="{% url 'listas:editar' lista.pk %}"
-               class="text-xs px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded font-medium transition">
-              Editar
-            </a>
+        <td class="px-3 py-3.5 text-right relative" x-data="{ m: false }">
+          <button type="button" @click="m = !m" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100" title="Ações">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+          </button>
+          <div x-show="m" x-cloak @click.outside="m = false" class="absolute right-3 z-20 mt-1 w-44 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg text-sm text-left">
+            <a href="{% url 'listas:detalhe' lista.pk %}" class="block rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100">Ver lista</a>
+            <a href="{% url 'listas:editar' lista.pk %}" class="block rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100">Editar</a>
             <form method="post" action="{% url 'listas:alternar_ativa' lista.pk %}">
               {% csrf_token %}
               <input type="hidden" name="next" value="{{ request.get_full_path }}" />
-              {% if lista.ativa %}
-              <button type="submit"
-                      class="text-xs px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded font-medium transition">
-                Inativar
-              </button>
-              {% else %}
-              <button type="submit"
-                      class="text-xs px-2.5 py-1 bg-green-50 hover:bg-green-100 text-green-700 rounded font-medium transition">
-                Reativar
-              </button>
-              {% endif %}
+              <button type="submit" class="w-full text-left rounded-lg px-3 py-2 hover:bg-slate-100 {% if lista.ativa %}text-yellow-700{% else %}text-green-700{% endif %}">{% if lista.ativa %}Inativar{% else %}Reativar{% endif %}</button>
             </form>
-            <form method="post" action="{% url 'listas:excluir' lista.pk %}"
-                  onsubmit="return confirm('Excluir lista {{ lista.nome }}?')">
+            <div class="my-1 border-t border-slate-100"></div>
+            <form method="post" action="{% url 'listas:excluir' lista.pk %}" onsubmit="return confirm('Excluir lista {{ lista.nome|escapejs }}?')">
               {% csrf_token %}
-              <button type="submit"
-                      class="text-xs px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-600 rounded font-medium transition">
-                Excluir
-              </button>
+              <button type="submit" class="w-full text-left rounded-lg px-3 py-2 text-red-600 hover:bg-red-50">Excluir…</button>
             </form>
           </div>
         </td>
@@ -130,5 +114,6 @@
       {% endfor %}
     </tbody>
   </table>
+</div>
 </div>
 {% endblock %}

@@ -2,11 +2,14 @@
 {% block title %}Conferência — IPTV Manager{% endblock %}
 {% block page_title %}Conferência dos painéis{% endblock %}
 
+{% block header_actions %}
+<a href="{% url 'conferencia:renovar' %}" class="px-4 py-2.5 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition">Renovar listas</a>
+{% endblock %}
+
 {% block content %}
 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
   <div class="flex flex-wrap items-center gap-3">
     <p class="text-sm text-slate-500">A conferência só consulta: nada é alterado nos painéis nem nos cadastros.</p>
-    <a href="{% url 'conferencia:renovar' %}" class="px-3 py-1.5 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition">Renovar listas</a>
   </div>
   <form method="post" action="{% url 'conferencia:salvar_frequencia' %}" class="flex flex-wrap items-center gap-2">
     {% csrf_token %}
@@ -22,7 +25,7 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
   {% for p in paineis %}
-  <section class="bg-white rounded-xl border border-slate-200 p-4">
+  <section class="bg-white rounded-2xl border border-slate-200 p-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="font-semibold text-slate-800">{{ p.nome }}</h2>
@@ -58,14 +61,14 @@
 
 {% for grupo in grupos %}
 {% if grupo.itens %}
-<section class="bg-white rounded-xl border border-slate-200 mb-4 overflow-hidden">
+<section class="bg-white rounded-2xl border border-slate-200 mb-4 overflow-hidden">
   <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200">
     <div>
       <h2 class="font-semibold text-slate-800">{{ grupo.titulo }}</h2>
       <p class="text-sm text-slate-500">{{ grupo.descricao }}</p>
     </div>
     <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold
-      {% if grupo.cor == 'red' %}bg-red-100 text-red-700{% elif grupo.cor == 'yellow' %}bg-yellow-100 text-yellow-700{% else %}bg-blue-100 text-blue-700{% endif %}">{{ grupo.itens|length }}</span>
+      {% if grupo.cor == 'red' %}bg-red-50 text-red-600{% elif grupo.cor == 'yellow' %}bg-yellow-50 text-yellow-700{% else %}bg-blue-50 text-blue-700{% endif %}">{{ grupo.itens|length }}</span>
   </div>
   <div class="divide-y divide-slate-100">
     {% for item in grupo.itens %}
@@ -113,14 +116,14 @@
 {% endfor %}
 
 {% if sem_painel %}
-<section class="bg-white rounded-xl border border-slate-200 mb-4 p-4">
+<section class="bg-white rounded-2xl border border-slate-200 mb-4 p-4">
   <h2 class="font-semibold text-slate-800">Não conferidas</h2>
   <p class="text-sm text-slate-500">{{ sem_painel|length }} lista(s) ativa(s) em servidores sem painel ligado à conferência.</p>
 </section>
 {% endif %}
 
 {% if ignoradas %}
-<details class="bg-white rounded-xl border border-slate-200 mb-4">
+<details class="bg-white rounded-2xl border border-slate-200 mb-4">
   <summary class="px-4 py-3 text-sm font-medium text-slate-700 cursor-pointer">Ignoradas ({{ ignoradas|length }})</summary>
   <div class="divide-y divide-slate-100 border-t border-slate-200">
     {% for item in ignoradas %}

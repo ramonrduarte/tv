@@ -5,140 +5,116 @@
 {% block page_title %}Mensalidades{% endblock %}
 
 {% block header_actions %}
-<div class="flex items-center gap-2">
-  <a href="{% url 'financeiro:visao_geral' %}"
-     class="px-3 py-1.5 text-xs font-medium bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg transition">
-    Visão Geral
-  </a>
-  <a href="{% url 'financeiro:exportar_csv' %}?tipo=mensalidades{% if status_filtro %}&status={{ status_filtro }}{% endif %}"
-     class="px-3 py-1.5 text-xs font-medium bg-slate-700 hover:bg-slate-800 text-white rounded-lg transition">
-    Exportar CSV
-  </a>
-  <a href="{% url 'financeiro:nova' %}"
-     class="px-3 py-1.5 text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
-    + Registrar Mensalidade
-  </a>
-</div>
+<a href="{% url 'financeiro:visao_geral' %}"
+   class="px-4 py-2.5 text-sm font-medium bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg shadow-sm transition">Visão geral</a>
+<a href="{% url 'financeiro:exportar_csv' %}?tipo=mensalidades{% if status_filtro %}&status={{ status_filtro }}{% endif %}"
+   class="px-4 py-2.5 text-sm font-medium bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg shadow-sm transition">Exportar CSV</a>
+<a href="{% url 'financeiro:nova' %}"
+   class="px-4 py-2.5 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-sm transition">+ Mensalidade</a>
 {% endblock %}
 
 {% block content %}
-<!-- Filtros -->
-<form method="get" class="mb-4 flex flex-wrap gap-2">
-  <input type="text" name="q" value="{{ q }}" placeholder="Buscar cliente ou lista..."
-         class="flex-1 min-w-48 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-  <select name="status" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-    <option value="">Todos os status</option>
-    {% for val, label in status_choices %}
-    <option value="{{ val }}" {% if status_filtro == val %}selected{% endif %}>{{ label }}</option>
+<div class="bg-white rounded-2xl border border-slate-200">
+<div class="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-slate-100">
+  <div class="flex flex-wrap rounded-lg bg-slate-100 p-0.5">
+    {% for val, nome, qtd in abas_status %}
+    <a href="?status={{ val }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if mes %}&mes={{ mes }}{% endif %}"
+       class="rounded-md px-3 py-2 text-sm font-medium transition {% if status_filtro == val %}bg-white text-slate-900 shadow-sm{% else %}text-slate-500 hover:text-slate-800{% endif %}">{{ nome }} <span class="text-slate-400">({{ qtd }})</span></a>
     {% endfor %}
-  </select>
-  <input type="month" name="mes" value="{{ mes }}"
-         class="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-  <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition">
-    Filtrar
-  </button>
-  {% if q or status_filtro or mes %}
-  <a href="{% url 'financeiro:lista' %}" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-300 transition">
-    Limpar
-  </a>
-  {% endif %}
-</form>
+  </div>
+  <form method="get" class="flex-1 min-w-[260px] flex flex-wrap gap-2">
+    <input type="hidden" name="status" value="{{ status_filtro }}" />
+    <div class="relative flex-1 min-w-[180px]">
+      <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      <input type="text" name="q" value="{{ q }}" placeholder="Cliente, lista ou pagador"
+             class="h-10 w-full pl-9 pr-3 bg-transparent border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-600/10" />
+    </div>
+    <input type="month" name="mes" value="{{ mes }}" title="Mês de referência" onchange="this.form.submit()"
+           class="h-10 px-3 bg-transparent border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-300" />
+    {% if q or status_filtro or mes %}
+    <a href="{% url 'financeiro:lista' %}" class="h-10 px-3 grid place-items-center rounded-lg border border-slate-200 text-sm text-slate-600 hover:bg-slate-50">Limpar</a>
+    {% endif %}
+  </form>
+</div>
 
 <form method="post" action="{% url 'financeiro:pagar_lote' %}" id="form-lote">
   {% csrf_token %}
   <input type="hidden" name="next" value="{% url 'financeiro:lista' %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}" />
 
   <!-- Barra de ações em lote -->
-  <div id="barra-lote" class="hidden mb-3 px-4 py-2 bg-blue-50 border border-blue-200 rounded-lg flex items-center justify-between">
+  <div id="barra-lote" class="hidden px-5 py-2.5 bg-blue-50 border-b border-blue-100 flex items-center justify-between">
     <span class="text-sm text-blue-700 font-medium">
       <span id="qtd-selecionados">0</span> selecionada(s)
     </span>
-    <button type="submit" class="text-xs px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition">
-      Marcar selecionadas como Pagas
+    <button type="submit" class="text-sm px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition">
+      Marcar selecionadas como pagas
     </button>
   </div>
 
-  <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-    <table class="w-full text-sm">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm whitespace-nowrap">
       <thead>
-        <tr class="border-b border-slate-100 bg-slate-50">
+        <tr class="border-b border-slate-100">
           <th class="px-4 py-3 w-8">
             <input type="checkbox" id="select-all" class="w-4 h-4 rounded text-blue-600" title="Selecionar todos" />
           </th>
           {% sort_url 'cliente' as url_cliente %}{% sort_url 'lista' as url_lista %}{% sort_url 'vencimento' as url_venc %}{% sort_url 'pagamento' as url_pag %}{% sort_url 'valor' as url_valor %}{% sort_url 'status' as url_status %}
-          <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">
-            <a href="{{ url_cliente }}" class="hover:text-slate-800 flex items-center gap-1">Cliente {% sort_icon 'cliente' %}</a>
+          <th class="text-left px-4 py-3 text-xs font-medium text-slate-500">
+            <a href="{{ url_cliente }}" class="hover:text-slate-800 flex items-center gap-1">Cliente / lista {% sort_icon 'cliente' %}</a>
           </th>
-          <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">
-            <a href="{{ url_lista }}" class="hover:text-slate-800 flex items-center gap-1">Lista {% sort_icon 'lista' %}</a>
-          </th>
-          <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">
+          <th class="text-left px-4 py-3 text-xs font-medium text-slate-500">
             <a href="{{ url_venc }}" class="hover:text-slate-800 flex items-center gap-1">Vencimento {% sort_icon 'vencimento' %}</a>
           </th>
-          <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">
+          <th class="text-left px-4 py-3 text-xs font-medium text-slate-500">
             <a href="{{ url_pag }}" class="hover:text-slate-800 flex items-center gap-1">Pagamento {% sort_icon 'pagamento' %}</a>
           </th>
-          <th class="text-right px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">
+          <th class="text-right px-4 py-3 text-xs font-medium text-slate-500">
             <a href="{{ url_valor }}" class="hover:text-slate-800 flex items-center justify-end gap-1">Valor {% sort_icon 'valor' %}</a>
           </th>
-          <th class="text-center px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">
+          <th class="text-center px-4 py-3 text-xs font-medium text-slate-500">
             <a href="{{ url_status }}" class="hover:text-slate-800 flex items-center justify-center gap-1">Status {% sort_icon 'status' %}</a>
           </th>
-          <th class="text-right px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Ações</th>
+          <th class="px-3 py-3 w-12"></th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-slate-50">
+      <tbody class="divide-y divide-slate-100">
         {% for m in mensalidades %}
-        <tr class="hover:bg-slate-50 transition-colors
-          {% if m.status == 'atrasado' %}bg-red-50/30{% elif m.status == 'pago' %}bg-green-50/20{% endif %}">
+        <tr class="hover:bg-slate-50 transition-colors">
           <td class="px-4 py-3">
             {% if m.status != 'pago' %}
             <input type="checkbox" name="ids" value="{{ m.pk }}" class="chk-item w-4 h-4 rounded text-blue-600" />
             {% endif %}
           </td>
           <td class="px-4 py-3">
-            <a href="{% url 'clientes:detalhe' m.lista.cliente.pk %}" class="font-medium text-slate-800 hover:text-blue-600">
-              {{ m.lista.cliente.nome }}
-            </a>
+            <a href="{% url 'clientes:detalhe' m.lista.cliente.pk %}" class="font-medium text-slate-900 hover:text-blue-600">{{ m.lista.cliente.nome }}</a>
+            <p class="text-xs text-slate-400"><a href="{% url 'listas:detalhe' m.lista.pk %}" class="hover:text-blue-600">{{ m.lista.nome }}</a>{% if m.lista.servidor %} · {{ m.lista.servidor.nome }}{% endif %}{% if m.lista.pagador %} · paga: {{ m.lista.pagador.nome }}{% endif %}</p>
           </td>
-          <td class="px-4 py-3">
-            <a href="{% url 'listas:detalhe' m.lista.pk %}" class="text-slate-600 hover:text-blue-600 text-xs">
-              {{ m.lista.nome }}
-            </a>
-          </td>
-          <td class="px-4 py-3 text-slate-600">{{ m.vencimento|date:"d/m/Y" }}</td>
+          <td class="px-4 py-3 {% if m.status == 'atrasado' %}text-red-600 font-medium{% else %}text-slate-600{% endif %}">{{ m.vencimento|date:"d/m/Y" }}</td>
           <td class="px-4 py-3 text-slate-600">{{ m.data_pagamento|date:"d/m/Y"|default:"—" }}</td>
-          <td class="px-4 py-3 text-right font-semibold text-slate-700">R$ {{ m.valor }}</td>
+          <td class="px-4 py-3 text-right font-semibold text-slate-800">R$ {{ m.valor|floatformat:2 }}</td>
           <td class="px-4 py-3 text-center">
             <span class="px-2 py-0.5 text-xs font-medium rounded-full
-              {% if m.status == 'pago' %}bg-green-100 text-green-700
-              {% elif m.status == 'atrasado' %}bg-red-100 text-red-700
-              {% elif m.status == 'pendente' %}bg-yellow-100 text-yellow-700
+              {% if m.status == 'pago' %}bg-green-50 text-green-700
+              {% elif m.status == 'atrasado' %}bg-red-50 text-red-600
+              {% elif m.status == 'pendente' %}bg-yellow-50 text-yellow-700
               {% else %}bg-slate-100 text-slate-500{% endif %}">
               {{ m.get_status_display }}
             </span>
           </td>
-          <td class="px-5 py-3 text-right">
-            <div class="flex items-center justify-end gap-1.5">
+          <td class="px-3 py-3 text-right relative" x-data="{ m: false }">
+            <div class="flex items-center justify-end gap-1">
               {% if m.status != 'pago' %}
               <button type="button"
                       onclick="abrirModalPagar('{% url 'financeiro:pagar' m.pk %}', '{% url 'financeiro:lista' %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}')"
-                      class="text-xs px-2.5 py-1 bg-green-100 hover:bg-green-200 text-green-700 rounded font-medium transition">
-                Pagar
-              </button>
+                      class="text-xs px-3 py-1.5 border border-blue-200 text-blue-700 hover:bg-blue-50 rounded-lg font-medium transition">Pagar</button>
               {% endif %}
-              <a href="{% url 'financeiro:editar' m.pk %}"
-                 class="text-xs px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded font-medium transition">
-                Editar
-              </a>
-              <form method="post" action="{% url 'financeiro:excluir' m.pk %}"
-                    onsubmit="return confirm('Excluir esta mensalidade?')">
-                {% csrf_token %}
-                <button type="submit"
-                        class="text-xs px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-500 rounded font-medium transition">
-                  Excluir
-                </button>
-              </form>
+              <button type="button" @click="m = !m" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100" title="Ações">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+              </button>
+            </div>
+            <div x-show="m" x-cloak @click.outside="m = false" class="absolute right-3 z-20 mt-1 w-40 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg text-sm text-left">
+              <a href="{% url 'financeiro:editar' m.pk %}" class="block rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100">Editar</a>
+              <button type="submit" form="excluir-{{ m.pk }}" class="w-full text-left rounded-lg px-3 py-2 text-red-600 hover:bg-red-50">Excluir…</button>
             </div>
           </td>
         </tr>
@@ -153,10 +129,13 @@
     </table>
   </div>
 </form>
+{% for m in mensalidades %}
+<form method="post" action="{% url 'financeiro:excluir' m.pk %}" id="excluir-{{ m.pk }}" class="hidden" onsubmit="return confirm('Excluir esta mensalidade?')">{% csrf_token %}</form>
+{% endfor %}
 
 <!-- Paginação -->
 {% if is_paginated %}
-<div class="mt-4 flex items-center justify-center gap-1">
+<div class="px-5 py-4 border-t border-slate-100 flex items-center justify-between gap-2 text-sm">
   {% if page_obj.has_previous %}
   <a href="?page={{ page_obj.previous_page_number }}&status={{ status_filtro }}&q={{ q }}&mes={{ mes }}"
      class="px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg hover:bg-slate-50 text-slate-700">
@@ -174,6 +153,8 @@
   {% endif %}
 </div>
 {% endif %}
+
+</div>
 
 <!-- Modal de pagamento com data -->
 <div id="modal-pagar" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50" onclick="if(event.target===this)fecharModalPagar()">

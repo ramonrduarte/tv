@@ -49,6 +49,7 @@ class ListaCanaisListView(LoginRequiredMixin, ListView):
         ctx = super().get_context_data(**kwargs)
         ctx['q'] = self.request.GET.get('q', '')
         ctx['status_filtro'] = self.request.GET.get('status', '')
+        ctx['status_abas'] = [('', 'Todas'), ('ativa', 'Ativas'), ('inativa', 'Inativas')]
         ctx['sort'] = self.request.GET.get('sort', 'cliente')
         ctx['sort_dir'] = self.request.GET.get('dir', 'asc')
         return ctx

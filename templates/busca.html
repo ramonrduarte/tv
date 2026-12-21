@@ -20,7 +20,7 @@
     Clientes <span class="text-slate-400 font-normal">({{ clientes_r.count }})</span>
   </h2>
   {% if clientes_r %}
-  <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+  <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
     {% for c in clientes_r %}
     <a href="{% url 'clientes:detalhe' c.pk %}"
        class="flex items-center justify-between px-5 py-3 hover:bg-slate-50 border-b border-slate-100 last:border-0 transition">
@@ -43,7 +43,7 @@
     Listas <span class="text-slate-400 font-normal">({{ listas_r.count }})</span>
   </h2>
   {% if listas_r %}
-  <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+  <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
     {% for l in listas_r %}
     <a href="{% url 'listas:detalhe' l.pk %}"
        class="flex items-center justify-between px-5 py-3 hover:bg-slate-50 border-b border-slate-100 last:border-0 transition">

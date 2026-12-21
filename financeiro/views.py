@@ -62,6 +62,10 @@ class MensalidadeListView(LoginRequiredMixin, ListView):
         ctx['q'] = self.request.GET.get('q', '')
         ctx['mes'] = self.request.GET.get('mes', '')
         ctx['status_choices'] = Mensalidade.STATUS_CHOICES
+        from django.db.models import Count
+        contagem = dict(Mensalidade.objects.values_list('status').annotate(n=Count('id')))
+        ctx['abas_status'] = [('', 'Todas', sum(contagem.values()))] + [
+            (val, nome, contagem.get(val, 0)) for val, nome in Mensalidade.STATUS_CHOICES]
         ctx['sort'] = self.request.GET.get('sort', 'vencimento')
         ctx['sort_dir'] = self.request.GET.get('dir', 'desc')
         return ctx

@@ -3,7 +3,7 @@
 {% block page_title %}Conferir renovação{% endblock %}
 
 {% block content %}
-<section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 mb-4 max-w-3xl">
+<section class="bg-white rounded-2xl border border-slate-200 p-4 mb-4 max-w-3xl">
   <h2 class="font-semibold text-slate-800 mb-2">Renovar {{ itens|length }} lista{{ itens|length|pluralize:"s" }} por {{ meses }} {% if meses == 1 %}mês{% else %}meses{% endif %}</h2>
   <ul class="text-sm text-slate-600 space-y-1 mb-3">
     {% if qtd_knewcms %}<li>knewcms: {{ qtd_knewcms }} lista{{ qtd_knewcms|pluralize:"s" }}. O painel não informa o saldo de créditos.</li>{% endif %}
@@ -20,7 +20,7 @@
   {% for i in itens %}<input type="hidden" name="lista" value="{{ i.lista.pk }}">{% endfor %}
 
   {% if tem_bit %}
-  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 mb-4">
+  <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-4">
     {% if erro_bit %}
     <p class="text-sm text-red-600">Não foi possível ler os planos do BIT: {{ erro_bit }} As listas do BIT não serão renovadas.</p>
     {% elif planos %}
@@ -31,7 +31,7 @@
   </div>
   {% endif %}
 
-  <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden mb-4">
+  <section class="bg-white rounded-2xl border border-slate-200 overflow-hidden mb-4">
     <div class="divide-y divide-slate-100">
       {% for i in itens %}
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5">

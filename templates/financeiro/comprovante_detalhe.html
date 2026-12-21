@@ -4,14 +4,14 @@
 
 {% block header_actions %}
 <a href="{% url 'financeiro:comprovantes' %}"
-   class="px-3 py-1.5 text-xs font-medium bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg transition">
+   class="px-4 py-2.5 text-sm font-medium bg-white border border-slate-300 hover:bg-slate-50 shadow-sm text-slate-700 rounded-lg transition">
   ← Comprovantes
 </a>
 {% endblock %}
 
 {% block content %}
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-  <section class="bg-white rounded-xl border border-slate-200 p-4">
+  <section class="bg-white rounded-2xl border border-slate-200 p-5">
     <h2 class="font-semibold text-slate-800 mb-3">Arquivo</h2>
     {% if c.anexo_url %}
       {% if eh_pdf %}
@@ -26,7 +26,7 @@
   </section>
 
   <section class="space-y-4">
-    <div class="bg-white rounded-xl border border-slate-200 p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 p-5">
       <div class="flex items-center justify-between mb-3">
         <h2 class="font-semibold text-slate-800">Lido do comprovante</h2>
         <span class="px-2 py-0.5 rounded-full text-xs font-medium
@@ -57,7 +57,7 @@
     </div>
 
     {% if c.status == 'aguardando' %}
-    <div class="bg-white rounded-xl border border-slate-200 p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 p-5">
       <h2 class="font-semibold text-slate-800 mb-1">Conferência</h2>
       {% if pendencias %}
       <ul class="text-sm text-yellow-800 list-disc ml-5 mb-3">{% for p in pendencias %}<li>{{ p }}</li>{% endfor %}</ul>
