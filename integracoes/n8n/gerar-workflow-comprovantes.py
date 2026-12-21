@@ -91,7 +91,7 @@ w.add(note(
     "2. No nó **IA lê comprovante**, escolha a sua credencial da **OpenAI**.\n"
     "3. Ative e cole a **Production URL** do webhook no Chatwoot: Configurações › Integrações › "
     "Webhooks, evento **Mensagem criada**.\n"
-    "4. Coloque a etiqueta do Config (padrão `baixa-automatica`) na **conversa ou no contato** "
+    "4. Coloque a etiqueta do Config (padrão `cliente-iptv`) na **conversa ou no contato** "
     "dos clientes que entram no fluxo.\n\n"
     "Só lê anexos (imagem ou PDF) **recebidos** na caixa do Config (padrão *Celular*). "
     "O resultado vai como **nota privada** na conversa; o cliente só recebe resposta "
@@ -107,7 +107,7 @@ cfg_vals = [
     ("account_id", 1, "number"),
     ("chatwoot_token", "COLE_AQUI_O_TOKEN_DO_CHATWOOT", "string"),
     ("caixa_nome", "Celular", "string"),
-    ("etiqueta", "baixa-automatica", "string"),
+    ("etiqueta", "cliente-iptv", "string"),
     ("iptv_url", "https://tv.rdmon.com", "string"),
     ("iptv_token", "COLE_AQUI_O_API_TOKEN_WHATSAPP_DO_IPTV", "string"),
     ("modelo", "gpt-5.4-mini", "string"),
