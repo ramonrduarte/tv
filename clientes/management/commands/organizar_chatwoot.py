@@ -24,7 +24,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **o):
         token = os.environ.get('CHATWOOT_TOKEN', '')
-        if not token:
+        if not token and not o['de_api']:
             raise CommandError('Defina CHATWOOT_TOKEN (token de acesso do seu perfil no Chatwoot).')
         cw = Chatwoot(o['url'], o['conta'], token)
         if not o['aplicar']:
@@ -52,8 +52,9 @@ class Command(BaseCommand):
                               + ', '.join(r['sem_contato']))
 
     def _da_api(self, url):
+        token = os.environ.get('IPTV_TOKEN', '')
         pedido = urllib.request.Request(f"{url.rstrip('/')}/api/v1/contatos/",
-                                        headers={'X-Api-Token': os.environ.get('IPTV_TOKEN', '')})
+                                        headers={'User-Agent': 'iptv-manager', **({'X-Api-Token': token} if token else {})})
         try:
             with urllib.request.urlopen(pedido, timeout=30) as r:
                 dados = json.loads(r.read().decode())

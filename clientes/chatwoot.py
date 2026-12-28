@@ -35,11 +35,11 @@ class Chatwoot:
         if params:
             url += '?' + urllib.parse.urlencode(params)
         dados = json.dumps(corpo).encode() if corpo is not None else None
-        pedido = urllib.request.Request(url, data=dados, method=metodo, headers={
-            'api_access_token': self.token,
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-        })
+        cabecalhos = {'Content-Type': 'application/json', 'Accept': 'application/json',
+                      'User-Agent': 'iptv-manager'}  # a Cloudflare barra o 'Python-urllib'
+        if self.token:  # sem token: quem põe é o proxy da sessão na nuvem
+            cabecalhos['api_access_token'] = self.token
+        pedido = urllib.request.Request(url, data=dados, method=metodo, headers=cabecalhos)
         for tentativa in range(4):
             try:
                 with urllib.request.urlopen(pedido, timeout=30) as r:
