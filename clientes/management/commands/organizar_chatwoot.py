@@ -1,4 +1,6 @@
+import json
 import os
+import urllib.request
 
 from django.core.management.base import BaseCommand, CommandError
 
@@ -15,6 +17,9 @@ class Command(BaseCommand):
         parser.add_argument('--etiqueta', default='cliente-iptv')
         parser.add_argument('--sem-tipo', action='store_true', help='Não mexe no tipo do contato.')
         parser.add_argument('--url', default=os.environ.get('CHATWOOT_URL', 'https://chatwoot.losangosolucoes.com.br'))
+        parser.add_argument('--de-api', metavar='URL_IPTV',
+                            help='Lê os clientes pela API do IPTV (ex.: https://tv.rdmon.com) em vez do banco local. '
+                                 'Usa IPTV_TOKEN.')
         parser.add_argument('--conta', default=os.environ.get('CHATWOOT_CONTA', '1'))
 
     def handle(self, *args, **o):
@@ -24,10 +29,11 @@ class Command(BaseCommand):
         cw = Chatwoot(o['url'], o['conta'], token)
         if not o['aplicar']:
             self.stdout.write('PRÉVIA: nada será alterado. Rode de novo com --aplicar.\n')
+        iptv = self._da_api(o['de_api']) if o['de_api'] else None
         try:
             r = organizar(cw, caixa_nome=o['caixa'], etiqueta=o['etiqueta'],
                           tipo=None if o['sem_tipo'] else 'customer',
-                          aplicar=o['aplicar'], saida=self.stdout.write)
+                          aplicar=o['aplicar'], saida=self.stdout.write, iptv=iptv)
         except ErroChatwoot as e:
             raise CommandError(str(e))
 
@@ -44,3 +50,14 @@ class Command(BaseCommand):
         if r['sem_contato']:
             self.stdout.write(f"\nSem conversa na caixa {o['caixa']} ({len(r['sem_contato'])}): "
                               + ', '.join(r['sem_contato']))
+
+    def _da_api(self, url):
+        pedido = urllib.request.Request(f"{url.rstrip('/')}/api/v1/contatos/",
+                                        headers={'X-Api-Token': os.environ.get('IPTV_TOKEN', '')})
+        try:
+            with urllib.request.urlopen(pedido, timeout=30) as r:
+                dados = json.loads(r.read().decode())
+        except Exception as e:
+            raise CommandError(f'Não consegui ler os contatos do IPTV: {e}')
+        self.stdout.write(f"{dados['total']} números lidos do IPTV.")
+        return {c['numero']: c['nome'] for c in dados['contatos']}

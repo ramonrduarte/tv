@@ -10,6 +10,7 @@ from listas.models import ListaCanais
 from financeiro.models import Mensalidade
 from financeiro.baixa import aplicar_baixa, buscar_pagador, mesmo_numero, planejar_baixa, so_digitos
 from financeiro import comprovantes
+from clientes.chatwoot import numeros_do_iptv
 from .serializers import (
     ClienteSerializer, ListaCanaisResumoSerializer,
     MensalidadeSerializer, RegistrarPagamentoSerializer,
@@ -347,3 +348,24 @@ class ComprovanteView(APIView):
             ).data,
             'nota': nota,
         }, status=status.HTTP_201_CREATED if novo else status.HTTP_200_OK)
+
+
+# ---------------------------------------------------------------------------
+# Contatos (só leitura)
+# ---------------------------------------------------------------------------
+
+class ContatosIPTVView(APIView):
+    """
+    GET /api/v1/contatos/
+    Números de WhatsApp de quem tem lista ativa (cliente, pagador e números
+    extras de pagamento), já reduzidos a DDD + 8 dígitos.
+    Resposta: {"total": N, "contatos": [{"numero": "1187654321", "nome": "..."}]}
+    """
+    permission_classes = []
+
+    def get(self, request):
+        if not WhatsAppTokenPermission().has_permission(request):
+            return Response({'erro': 'Token inválido'}, status=status.HTTP_403_FORBIDDEN)
+        numeros = numeros_do_iptv()
+        contatos = [{'numero': n, 'nome': nome} for n, nome in sorted(numeros.items(), key=lambda x: x[1])]
+        return Response({'total': len(contatos), 'contatos': contatos})

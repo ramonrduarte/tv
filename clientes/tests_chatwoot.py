@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from listas.models import ListaCanais
 
@@ -94,3 +94,19 @@ class OrganizarChatwootTests(TestCase):
         r = organizar(self.cw, aplicar=True, saida=lambda *_: None)
         self.assertTrue(r['tipo_recusado'])
         self.assertEqual(self.cw.etq_contato[2], ['cliente-iptv'])
+
+
+@override_settings(API_TOKEN_WHATSAPP='tok')
+class ContatosAPITests(TestCase):
+    def setUp(self):
+        c = Cliente.objects.create(nome='Raquel', whatsapp='11987654321')
+        ListaCanais.objects.create(cliente=c, nome='Sala', usuario='a', senha='x')
+        v = Cliente.objects.create(nome='Antigo', whatsapp='11911112222')
+        ListaCanais.objects.create(cliente=v, nome='Velha', usuario='b', senha='x', ativa=False)
+
+    def test_sem_token(self):
+        self.assertEqual(self.client.get('/api/v1/contatos/').status_code, 403)
+
+    def test_lista_so_ativos(self):
+        r = self.client.get('/api/v1/contatos/', HTTP_X_API_TOKEN='tok').json()
+        self.assertEqual(r['contatos'], [{'numero': '1187654321', 'nome': 'Raquel'}])

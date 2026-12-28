@@ -112,15 +112,19 @@ def numeros_do_iptv():
 
 
 def organizar(cw, caixa_nome='Celular', etiqueta='cliente-iptv', tipo='customer',
-              aplicar=False, saida=print):
-    """Devolve um resumo. Com aplicar=False só mostra o que faria."""
+              aplicar=False, saida=print, iptv=None):
+    """
+    Devolve um resumo. Com aplicar=False só mostra o que faria.
+    iptv: {numero_canonico: nome}; padrão, os números do banco (numeros_do_iptv).
+    """
     caixa = next((c for c in cw.caixas()
                   if str(c.get('name', '')).strip().lower() == caixa_nome.strip().lower()), None)
     if not caixa:
         raise ErroChatwoot(f'Caixa "{caixa_nome}" não encontrada no Chatwoot.')
     caixa_id = caixa['id']
 
-    iptv = numeros_do_iptv()
+    if iptv is None:
+        iptv = numeros_do_iptv()
     achados = set()
     resumo = {'contatos': 0, 'etiqueta_contato': 0, 'tipo': 0, 'conversas': 0,
               'tipo_recusado': False, 'sem_contato': [], 'erros': []}

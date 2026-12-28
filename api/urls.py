@@ -18,4 +18,7 @@ urlpatterns = [
 
     # Comprovante lido pelo n8n (Chatwoot): guarda, confere e dá baixa
     path('comprovantes/', views.ComprovanteView.as_view(), name='comprovantes'),
+
+    # Só leitura: números de quem tem lista ativa (para organizar o Chatwoot)
+    path('contatos/', views.ContatosIPTVView.as_view(), name='contatos'),
 ]
