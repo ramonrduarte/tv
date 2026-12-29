@@ -27,11 +27,8 @@ class ListaCanaisListView(LoginRequiredMixin, ListView):
         q = self.request.GET.get('q', '')
         status = self.request.GET.get('status', '')
         if q:
-            qs = (
-                qs.filter(nome__icontains=q)
-                | ListaCanais.objects.filter(cliente__nome__icontains=q)
-                | ListaCanais.objects.filter(pagador__nome__icontains=q)
-            )
+            from clientes.busca import filtrar
+            qs = filtrar(qs, q, ('nome', 'usuario', 'cliente__nome', 'cliente__apelido', 'pagador__nome'))
         if status == 'ativa':
             qs = qs.filter(ativa=True)
         elif status == 'inativa':

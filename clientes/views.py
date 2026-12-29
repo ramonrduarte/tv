@@ -7,6 +7,7 @@ from django.urls import reverse_lazy, reverse
 from django.utils import timezone
 from datetime import date, timedelta
 import calendar
+from .busca import filtrar
 from django.db.models import Sum, F, ExpressionWrapper, DecimalField, Count, Q
 
 from .models import Cliente, Pagador, TemplateMensagem
@@ -251,12 +252,8 @@ def encerrar_teste(request, lista_pk):
     return redirect('/')
 
 
-def _q_whatsapp(q, campo='whatsapp'):
-    """Acha o número digitado com ou sem espaço, parêntese e traço (ex.: 997979715)."""
-    digitos = ''.join(c for c in q if c.isdigit())
-    if len(digitos) < 4:
-        return Q(**{f'{campo}__icontains': q})
-    return Q(**{f'{campo}__regex': r'\D*'.join(digitos)})
+CAMPOS_CLIENTE = ('nome', 'apelido', 'whatsapp', 'listas__pagador__nome')
+CAMPOS_LISTA = ('nome', 'usuario', 'cliente__nome', 'cliente__apelido', 'pagador__nome')
 
 
 @login_required
@@ -265,14 +262,9 @@ def busca_global(request):
     clientes_r = []
     listas_r = []
     if q:
-        clientes_r = Cliente.objects.filter(
-            Q(nome__icontains=q) | _q_whatsapp(q) | Q(apelido__icontains=q)
-            | Q(listas__pagador__nome__icontains=q)
-        ).distinct().order_by('nome')[:20]
-        listas_r = ListaCanais.objects.filter(
-            Q(nome__icontains=q) | Q(usuario__icontains=q) | Q(cliente__nome__icontains=q)
-            | Q(pagador__nome__icontains=q)
-        ).select_related('cliente', 'pagador').order_by('cliente__nome')[:20]
+        clientes_r = filtrar(Cliente.objects.all(), q, CAMPOS_CLIENTE).order_by('nome')[:20]
+        listas_r = filtrar(ListaCanais.objects.all(), q, CAMPOS_LISTA).select_related(
+            'cliente', 'pagador').order_by('cliente__nome')[:20]
     return render(request, 'busca.html', {'q': q, 'clientes_r': clientes_r, 'listas_r': listas_r})
 
 
@@ -299,21 +291,7 @@ class ClienteListView(LoginRequiredMixin, ListView):
         qs = Cliente.objects.prefetch_related('listas')
         q = self.request.GET.get('q', '')
         if q:
-            from django.db import connection
-            if connection.vendor == 'postgresql':
-                qs = (
-                    Cliente.objects.filter(nome__unaccent__icontains=q)
-                    | Cliente.objects.filter(apelido__unaccent__icontains=q)
-                    | Cliente.objects.filter(_q_whatsapp(q))
-                    | Cliente.objects.filter(listas__pagador__nome__unaccent__icontains=q)
-                )
-            else:
-                qs = (
-                    Cliente.objects.filter(nome__icontains=q)
-                    | Cliente.objects.filter(apelido__icontains=q)
-                    | Cliente.objects.filter(_q_whatsapp(q))
-                    | Cliente.objects.filter(listas__pagador__nome__icontains=q)
-                )
+            qs = filtrar(qs, q, CAMPOS_CLIENTE)
 
         sort = self.request.GET.get('sort', 'nome')
         direction = self.request.GET.get('dir', 'asc')

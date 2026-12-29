@@ -40,11 +40,8 @@ class MensalidadeListView(LoginRequiredMixin, ListView):
         if status:
             qs = qs.filter(status=status)
         if q:
-            qs = (
-                qs.filter(lista__cliente__nome__icontains=q)
-                | Mensalidade.objects.filter(lista__nome__icontains=q)
-                | Mensalidade.objects.filter(lista__pagador__nome__icontains=q)
-            )
+            from clientes.busca import filtrar
+            qs = filtrar(qs, q, ('lista__cliente__nome', 'lista__cliente__apelido', 'lista__nome', 'lista__pagador__nome'))
         if mes:
             qs = qs.filter(referencia=mes)
 

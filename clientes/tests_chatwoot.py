@@ -140,3 +140,32 @@ class PadronizarTelefoneTests(TestCase):
             self.assertContains(r, 'Andre', msg_prefix=termo)
             r = self.client.get('/busca/', {'q': termo})
             self.assertContains(r, 'Andre', msg_prefix=termo)
+
+
+class BuscaSemAcentoTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth.models import User
+        User.objects.create_user('u', password='p')
+        self.client.login(username='u', password='p')
+        jose = Cliente.objects.create(nome='José Conceição', whatsapp='51 99797-9715')
+        joao = Cliente.objects.create(nome='Joao Sem Acento', whatsapp='51 99111-2222')
+        ListaCanais.objects.create(cliente=jose, nome='Sala', usuario='josesala', senha='x')
+        ListaCanais.objects.create(cliente=joao, nome='Quarto', usuario='joaoq', senha='x')
+
+    def test_telas(self):
+        casos = [('jose', 'José Conceição'), ('CONCEICAO', 'José Conceição'), ('conceição josé', 'José Conceição'),
+                 ('joão', 'Joao Sem Acento'), ('997979715', 'José Conceição')]
+        for termo, nome in casos:
+            for url in ('/clientes/', '/busca/', '/listas/', '/mensalidades/'):
+                if url in ('/listas/', '/mensalidades/') and termo.isdigit():
+                    continue
+                r = self.client.get(url, {'q': termo})
+                self.assertEqual(r.status_code, 200, url)
+                if url != '/mensalidades/':
+                    self.assertContains(r, nome, msg_prefix=f'{url} {termo}')
+        r = self.client.get('/clientes/', {'q': 'jose'})
+        self.assertNotContains(r, 'Joao Sem Acento')
+
+    def test_busca_do_comprovante(self):
+        from financeiro.baixa import buscar_pessoas
+        self.assertEqual([p['nome'] for p in buscar_pessoas('conceicao')], ['José Conceição'])

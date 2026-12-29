@@ -124,12 +124,13 @@ def buscar_pagador(whatsapp=None, nome=None):
 
     if nome:
         nome_q = nome.strip()
+        from clientes.busca import filtrar
         p = (Pagador.objects.filter(nome__iexact=nome_q).first()
-             or Pagador.objects.filter(nome__icontains=nome_q).first())
+             or filtrar(Pagador.objects.all(), nome_q, ('nome',)).first())
         if p:
             return listas_da_pessoa(f'p{p.pk}')
         c = (Cliente.objects.filter(nome__iexact=nome_q, ativo=True).first()
-             or Cliente.objects.filter(nome__icontains=nome_q, ativo=True).first())
+             or filtrar(Cliente.objects.filter(ativo=True), nome_q, ('nome',)).first())
         if c:
             return listas_da_pessoa(f'c{c.pk}')
 
@@ -145,11 +146,12 @@ def buscar_pessoas(texto, limite=15):
     if len(texto) < 2:
         return []
     achados = []
-    for p in (Pagador.objects.filter(nome__icontains=texto)
+    from clientes.busca import filtrar
+    for p in (filtrar(Pagador.objects.all(), texto, ('nome',))
               .annotate(n=Count('listas_pagas', filter=Q_(listas_pagas__ativa=True)))[:limite]):
         achados.append({'chave': f'p{p.pk}', 'nome': p.nome, 'tipo': 'Pagador',
                         'whatsapp': p.whatsapp, 'listas': p.n})
-    for c in (Cliente.objects.filter(Q_(nome__icontains=texto) | Q_(apelido__icontains=texto))
+    for c in (filtrar(Cliente.objects.all(), texto, ('nome', 'apelido'))
               .annotate(n=Count('listas', filter=Q_(listas__ativa=True, listas__pagador__isnull=True)))[:limite]):
         achados.append({'chave': f'c{c.pk}', 'nome': c.nome, 'tipo': 'Cliente' + ('' if c.ativo else ' (inativo)'),
                         'whatsapp': c.whatsapp, 'listas': c.n})
