@@ -277,3 +277,26 @@ def acesso_editar(request, pk):
         'historico': OperacaoPainel.objects.filter(lista=lista)[:10],
         'sem_token': bool(acesso) and not tem_token(acesso.painel),
     })
+
+
+@login_required
+def whatsapp_paineis(request):
+    """Prévia e envio do WhatsApp no padrão para os painéis."""
+    if request.method == 'POST':
+        if not request.POST.get('confirmo'):
+            messages.error(request, 'Marque a confirmação para alterar nos painéis.')
+        else:
+            limite = 1 if request.POST.get('quantidade') == '1' else operacoes.LIMITE_LOTE
+            feitos, falhas, restantes = operacoes.executar_whatsapp(request.user, limite=limite)
+            if feitos:
+                messages.success(request, f'{len(feitos)} WhatsApp gravado(s) nos painéis. Faltam {restantes}.')
+            for item, erro in falhas[:5]:
+                messages.error(request, f'{item["acesso"].usuario} ({item["acesso"].get_painel_display()}): {erro}')
+            if not feitos and not falhas:
+                messages.info(request, 'Nada foi enviado.')
+        return redirect('conferencia:whatsapp_paineis')
+    ajustar, diferentes = operacoes.planejar_whatsapp()
+    return render(request, 'conferencia/whatsapp_paineis.html', {
+        'ajustar': ajustar, 'diferentes': diferentes, 'limite': operacoes.LIMITE_LOTE,
+        'historico': OperacaoPainel.objects.filter(tipo='cadastro', detalhe__startswith='WhatsApp')[:15],
+    })

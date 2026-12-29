@@ -66,6 +66,42 @@ def alterar_senha_knewcms(acesso, nova_senha):
     _knewcms('PATCH', f'/lines/{_q(acesso.painel_id)}', corpo=corpo)
 
 
+def _so_digitos(valor):
+    return ''.join(c for c in str(valor or '') if c.isdigit())
+
+
+def _item_knewcms(acesso):
+    busca = _knewcms('GET', '/lines', {'generalSearch': acesso.usuario, 'page': 1, 'quantityPerPage': 50})
+    return next((i for i in busca.get('items', []) if str(i.get('id')) == acesso.painel_id), None)
+
+
+def alterar_whatsapp_knewcms(acesso, numero):
+    """
+    O PATCH do knewcms exige senha e país junto; os dois são relidos do painel e
+    mantidos. Depois relê para confirmar que o número foi gravado.
+    """
+    if not acesso.painel_id:
+        raise LeituraInvalida('Acesso do knewcms sem ID. Atualize a leitura do painel.')
+    item = _item_knewcms(acesso)
+    if not item or not item.get('password'):
+        raise LeituraInvalida('Acesso não encontrado no knewcms. Atualize a leitura do painel.')
+    corpo = {'password': item['password'], 'whatsapp': numero, 'country': item.get('country') or 'Brasil'}
+    if item.get('notes'):
+        corpo['notes'] = item['notes']
+    _knewcms('PATCH', f'/lines/{_q(acesso.painel_id)}', corpo=corpo)
+    lido = _item_knewcms(acesso) or {}
+    if _so_digitos(lido.get('whatsapp')) != numero:
+        raise LeituraInvalida('O knewcms respondeu, mas o WhatsApp não mudou.')
+
+
+def alterar_whatsapp_bit(usuario, numero):
+    """Envia o WhatsApp e relê a linha: só conta como feito se o BIT gravou mesmo."""
+    _bit('PATCH', f'/lines/{_q(usuario)}', corpo={'whatsapp': numero})
+    lido = _bit('GET', f'/lines/{_q(usuario)}').get('whatsapp')
+    if _so_digitos(lido) != numero:
+        raise LeituraInvalida('O BIT respondeu, mas o WhatsApp não mudou.')
+
+
 def alterar_usuario_bit(usuario, novo_usuario):
     _bit('PATCH', f'/lines/{_q(usuario)}', corpo={'username': novo_usuario})
 

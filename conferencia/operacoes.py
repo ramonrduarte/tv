@@ -7,6 +7,7 @@ from django.core.cache import cache
 from django.db import transaction
 from django.utils import timezone
 
+from financeiro.baixa import mesmo_numero, padronizar_telefone, so_digitos
 from listas.models import ListaCanais
 
 from . import escrita
@@ -323,3 +324,73 @@ def salvar_pacote_da_lista(lista, painel, pacote_id, pacotes):
         return
     nome = dict(pacotes).get(pacote_id, pacote_id)
     PacoteLista.objects.update_or_create(lista=lista, defaults={'painel': painel, 'pacote_id': pacote_id, 'nome': nome})
+
+
+# ---------------------------------------------------------------------------
+# WhatsApp no padrão (55 + DDD + 9 + número) nos painéis
+# ---------------------------------------------------------------------------
+
+def whatsapp_para_painel(numero):
+    """Só dígitos, com 55, DDD e o nono dígito no celular. Vazio se não der para entender."""
+    d = so_digitos(padronizar_telefone(numero))
+    return d if len(d) in (12, 13) and d.startswith('55') else ''
+
+
+def planejar_whatsapp():
+    """
+    Devolve (ajustar, diferentes). Em ajustar entra o acesso cujo WhatsApp está
+    vazio ou é o mesmo número do cliente em outro formato. Número que é de fato
+    outro vai para diferentes e não é mexido.
+    """
+    listas = list(ListaCanais.objects.filter(ativa=True).select_related('cliente', 'servidor'))
+    acessos = acessos_das_listas(listas)
+    ajustar, diferentes, vistos = [], [], set()
+    for lista in listas:
+        acesso = acessos.get(lista.pk)
+        if not acesso or acesso.pk in vistos or acesso.lixeira:
+            continue
+        vistos.add(acesso.pk)
+        sistema = whatsapp_para_painel(lista.cliente.whatsapp)
+        atual = acesso.whatsapp or ''
+        if so_digitos(atual) and sistema and not mesmo_numero(atual, sistema):
+            diferentes.append({'lista': lista, 'acesso': acesso, 'painel': atual, 'sistema': lista.cliente.whatsapp})
+            continue
+        alvo = sistema or whatsapp_para_painel(atual)
+        if alvo and so_digitos(atual) != alvo:
+            ajustar.append({'lista': lista, 'acesso': acesso, 'de': atual, 'para': alvo})
+    return ajustar, diferentes
+
+
+def executar_whatsapp(usuario, limite=LIMITE_LOTE):
+    """
+    Grava no painel até `limite` números (o BIT aceita 30 alterações por minuto).
+    Se um painel recusar o campo, os outros acessos dele ficam para depois.
+    Devolve (feitos, falhas, restantes).
+    """
+    ajustar, _ = planejar_whatsapp()
+    feitos, falhas, parado = [], [], set()
+    enviados = 0
+    for item in ajustar:
+        if enviados >= limite:
+            break
+        lista, acesso, numero = item['lista'], item['acesso'], item['para']
+        if acesso.painel in parado or not tem_token(acesso.painel):
+            continue
+        enviados += 1
+        operacao = _registrar(lista, acesso, 'cadastro', f'WhatsApp {item["de"] or "vazio"} → {numero}', usuario)
+        try:
+            if acesso.painel == 'bit':
+                escrita.alterar_whatsapp_bit(acesso.usuario, numero)
+            else:
+                escrita.alterar_whatsapp_knewcms(acesso, numero)
+        except LeituraInvalida as e:
+            _concluir(operacao, e)
+            falhas.append((item, str(e)))
+            if 'não mudou' in str(e) or len([f for f in falhas if f[0]['acesso'].painel == acesso.painel]) >= 3:
+                parado.add(acesso.painel)
+            continue
+        _concluir(operacao)
+        AcessoPainel.objects.filter(pk=acesso.pk).update(whatsapp=numero)
+        feitos.append(item)
+    restantes = len(planejar_whatsapp()[0])
+    return feitos, falhas, restantes

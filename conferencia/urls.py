@@ -7,6 +7,7 @@ urlpatterns = [
     path('', views.painel, name='painel'),
     path('frequencia/', views.salvar_frequencia, name='salvar_frequencia'),
     path('renovar/', views.renovar, name='renovar'),
+    path('whatsapp/', views.whatsapp_paineis, name='whatsapp_paineis'),
     path('renovar/conferir/', views.renovar_conferir, name='renovar_conferir'),
     path('renovar/enviar/', views.renovar_executar, name='renovar_executar'),
     path('lista/<int:pk>/acesso/', views.acesso_editar, name='acesso_editar'),

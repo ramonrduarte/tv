@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}WhatsApp nos painéis — IPTV Manager{% endblock %}
+{% block page_title %}Padronizar WhatsApp nos painéis{% endblock %}
+
+{% block content %}
+<section class="bg-white rounded-2xl border border-slate-200 p-5 mb-4 max-w-4xl">
+  <p class="text-sm text-slate-600">Grava no painel o WhatsApp do cliente no padrão <span class="font-mono">55 + DDD + 9 + número</span> (ex.: <span class="font-mono">5551997979715</span>).
+  Só entram acessos com o WhatsApp vazio ou com o mesmo número em outro formato. Senha, usuário e validade não mudam.</p>
+  <p class="text-sm text-slate-500 mt-2">A lista vem da última leitura dos painéis. Cada envio grava até {{ limite }} acessos, por causa do limite do BIT; depois de um minuto, envie de novo.</p>
+</section>
+
+{% if ajustar %}
+<form method="post" class="bg-white rounded-2xl border border-slate-200 p-5 mb-4 max-w-4xl space-y-4">
+  {% csrf_token %}
+  <h2 class="font-semibold text-slate-800">{{ ajustar|length }} acesso{{ ajustar|length|pluralize }} para ajustar</h2>
+  <div class="overflow-x-auto">
+    <table class="min-w-full text-sm">
+      <thead><tr class="text-left text-slate-500 border-b border-slate-200">
+        <th class="py-2 pr-4 font-medium">Cliente · lista</th><th class="py-2 pr-4 font-medium">Painel</th>
+        <th class="py-2 pr-4 font-medium">Hoje no painel</th><th class="py-2 font-medium">Vai ficar</th>
+      </tr></thead>
+      <tbody>
+      {% for i in ajustar %}
+      <tr class="border-b border-slate-100">
+        <td class="py-2 pr-4 text-slate-800">{{ i.lista.cliente.nome }} · {{ i.lista.nome }}</td>
+        <td class="py-2 pr-4 text-slate-600">{{ i.acesso.get_painel_display }} · <span class="font-mono">{{ i.acesso.usuario }}</span></td>
+        <td class="py-2 pr-4 font-mono text-slate-500">{{ i.de|default:"vazio" }}</td>
+        <td class="py-2 font-mono text-slate-800">{{ i.para }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <label class="flex items-start gap-2 text-sm text-slate-700 cursor-pointer">
+    <input type="checkbox" name="confirmo" value="1" required class="w-4 h-4 mt-0.5">
+    <span>Confirmo a alteração do WhatsApp nos painéis.</span>
+  </label>
+  <div class="flex flex-wrap gap-2">
+    <button type="submit" name="quantidade" value="1" class="px-4 py-2 text-sm rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition">Testar com 1 acesso</button>
+    <button type="submit" name="quantidade" value="lote" class="px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition">Gravar os próximos {{ limite }}</button>
+  </div>
+</form>
+{% else %}
+<p class="text-sm text-green-700 mb-4 max-w-4xl">Todos os acessos ligados a listas já estão com o WhatsApp no padrão.</p>
+{% endif %}
+
+{% if diferentes %}
+<section class="bg-white rounded-2xl border border-slate-200 p-5 mb-4 max-w-4xl">
+  <h2 class="font-semibold text-slate-800">{{ diferentes|length }} com número diferente do cadastro</h2>
+  <p class="text-sm text-slate-500 mb-3">Não são alterados: confira qual número está certo e corrija no cadastro ou no painel.</p>
+  <ul class="text-sm divide-y divide-slate-100">
+    {% for d in diferentes %}
+    <li class="py-2 flex flex-wrap justify-between gap-2">
+      <span class="text-slate-800">{{ d.lista.cliente.nome }} · {{ d.lista.nome }} <span class="text-slate-500">({{ d.acesso.get_painel_display }})</span></span>
+      <span class="font-mono text-slate-500">painel {{ d.painel }} · sistema {{ d.sistema }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<div class="max-w-4xl">
+{% include 'conferencia/_historico.html' with historico=historico titulo='Últimos envios de WhatsApp' %}
+</div>
+{% endblock %}
