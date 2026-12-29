@@ -50,7 +50,7 @@ class CobrancasTests(Base):
         marta = grupos[0]
         self.assertEqual(marta['total'], Decimal('65'))
         self.assertEqual(marta['qtd_clientes'], 2)
-        self.assertEqual(marta['whatsapp'], '5551900000009')
+        self.assertEqual(marta['whatsapp'], '+55 (51) 90000-0009')
         self.assertEqual(marta['desde'], date.today() - timedelta(days=10))
 
     def test_quem_paga_a_propria_lista_usa_o_whatsapp_do_cliente(self):

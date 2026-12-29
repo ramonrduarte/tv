@@ -46,7 +46,8 @@ def _normalizar(texto):
 
 def _texto_busca(lista, acesso):
     partes = [
-        lista.cliente.nome, lista.cliente.apelido, lista.cliente.whatsapp, lista.nome, lista.usuario,
+        lista.cliente.nome, lista.cliente.apelido, lista.cliente.whatsapp,
+        ''.join(c for c in lista.cliente.whatsapp or '' if c.isdigit()), lista.nome, lista.usuario,
         lista.pagador.nome if lista.pagador_id else '', lista.servidor.nome if lista.servidor_id else '',
         acesso.usuario, acesso.observacao, acesso.get_painel_display(),
     ]

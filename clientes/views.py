@@ -251,6 +251,14 @@ def encerrar_teste(request, lista_pk):
     return redirect('/')
 
 
+def _q_whatsapp(q, campo='whatsapp'):
+    """Acha o número digitado com ou sem espaço, parêntese e traço (ex.: 997979715)."""
+    digitos = ''.join(c for c in q if c.isdigit())
+    if len(digitos) < 4:
+        return Q(**{f'{campo}__icontains': q})
+    return Q(**{f'{campo}__regex': r'\D*'.join(digitos)})
+
+
 @login_required
 def busca_global(request):
     q = request.GET.get('q', '').strip()
@@ -258,7 +266,7 @@ def busca_global(request):
     listas_r = []
     if q:
         clientes_r = Cliente.objects.filter(
-            Q(nome__icontains=q) | Q(whatsapp__icontains=q) | Q(apelido__icontains=q)
+            Q(nome__icontains=q) | _q_whatsapp(q) | Q(apelido__icontains=q)
             | Q(listas__pagador__nome__icontains=q)
         ).distinct().order_by('nome')[:20]
         listas_r = ListaCanais.objects.filter(
@@ -296,14 +304,14 @@ class ClienteListView(LoginRequiredMixin, ListView):
                 qs = (
                     Cliente.objects.filter(nome__unaccent__icontains=q)
                     | Cliente.objects.filter(apelido__unaccent__icontains=q)
-                    | Cliente.objects.filter(whatsapp__icontains=q)
+                    | Cliente.objects.filter(_q_whatsapp(q))
                     | Cliente.objects.filter(listas__pagador__nome__unaccent__icontains=q)
                 )
             else:
                 qs = (
                     Cliente.objects.filter(nome__icontains=q)
                     | Cliente.objects.filter(apelido__icontains=q)
-                    | Cliente.objects.filter(whatsapp__icontains=q)
+                    | Cliente.objects.filter(_q_whatsapp(q))
                     | Cliente.objects.filter(listas__pagador__nome__icontains=q)
                 )
 

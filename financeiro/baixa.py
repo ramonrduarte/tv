@@ -34,6 +34,30 @@ def numero_canonico(numero):
     return d
 
 
+def padronizar_telefone(numero):
+    """
+    Deixa o número no padrão +55 (DD) 9XXXX-XXXX. Celular gravado sem o nono
+    dígito ganha o 9; fixo (8 dígitos começando com 2 a 5) fica como está.
+    Número que não dá para entender (sem DDD, estrangeiro) volta sem mudança.
+    """
+    d = so_digitos(numero)
+    if len(d) in (12, 13) and d.startswith('55'):
+        d = d[2:]
+    if len(d) == 10 and d[2] in '6789':
+        d = d[:2] + '9' + d[2:]
+    if len(d) == 11 and d[2] == '9':
+        return f'+55 ({d[:2]}) {d[2:7]}-{d[7:]}'
+    if len(d) == 10:
+        return f'+55 ({d[:2]}) {d[2:6]}-{d[6:]}'
+    return (numero or '').strip()
+
+
+def numero_wa(numero):
+    """Número para links wa.me: só dígitos, com o 55."""
+    d = so_digitos(padronizar_telefone(numero))
+    return d if d.startswith('55') else ('55' + d if d else '')
+
+
 def mesmo_numero(a, b):
     ca, cb = numero_canonico(a), numero_canonico(b)
     if not ca or not cb:

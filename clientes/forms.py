@@ -29,7 +29,7 @@ class ClienteForm(forms.ModelForm):
     )
     pagador_whatsapp = forms.CharField(
         required=False, max_length=20, label='WhatsApp do Pagador',
-        widget=forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': '(11) 99999-9999'})
+        widget=forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': '+55 (51) 99999-9999'})
     )
 
     class Meta:
@@ -38,7 +38,7 @@ class ClienteForm(forms.ModelForm):
         widgets = {
             'nome': forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': 'Nome completo'}),
             'apelido': forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': 'Ex: Rafa, Dona Maria, Zé...'}),
-            'whatsapp': forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': '(11) 99999-9999'}),
+            'whatsapp': forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': '+55 (51) 99999-9999'}),
             'ativo': forms.CheckboxInput(attrs={'class': 'w-4 h-4 text-blue-600 rounded'}),
             'notas': forms.Textarea(attrs={'class': TEXTAREA_CLASS, 'rows': 3, 'placeholder': 'Observações...'}),
         }
@@ -56,6 +56,6 @@ class PagadorForm(forms.ModelForm):
         fields = ['nome', 'whatsapp', 'notas']
         widgets = {
             'nome': forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': 'Nome do pagador'}),
-            'whatsapp': forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': '(11) 99999-9999'}),
+            'whatsapp': forms.TextInput(attrs={'class': INPUT_CLASS, 'placeholder': '+55 (51) 99999-9999'}),
             'notas': forms.Textarea(attrs={'class': TEXTAREA_CLASS, 'rows': 3}),
         }

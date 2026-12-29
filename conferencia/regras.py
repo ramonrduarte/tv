@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from django.core.cache import cache
 from django.utils import timezone
 
+from financeiro.baixa import mesmo_numero
 from listas.models import ListaCanais
 
 from .leitura import assinar_senha, painel_do_servidor
@@ -97,8 +98,9 @@ def _comparar_dados(lista, acesso, painel, vinculo):
         achar('telas', f'{acesso.telas} tela(s) no painel, {lista.num_telas} no sistema.', str(acesso.telas))
     if acesso.teste != lista.em_teste:
         achar('teste', 'Em teste no painel, normal no sistema.' if acesso.teste else 'Normal no painel, em teste no sistema.')
+    # Compara sem o 55 e sem o nono dígito: 555197979715 e +55 (51) 99797-9715 são o mesmo.
     fone_painel, fone_cliente = _digitos(acesso.whatsapp), _digitos(lista.cliente.whatsapp)
-    if fone_painel and fone_cliente and not (fone_painel.endswith(fone_cliente) or fone_cliente.endswith(fone_painel)):
+    if fone_painel and fone_cliente and not mesmo_numero(fone_painel, fone_cliente):
         achar('whatsapp', f'WhatsApp no painel: {acesso.whatsapp} · no sistema: {lista.cliente.whatsapp}.', fone_painel)
     return achados
 

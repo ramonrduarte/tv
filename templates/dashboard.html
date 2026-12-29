@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load clientes_extras %}
 
 {% block title %}Painel — IPTV Manager{% endblock %}
 {% block page_title %}{{ saudacao }}, {{ request.user.first_name|default:request.user.username }}{% endblock %}
@@ -133,7 +134,7 @@
             </form>
             {% if lista.cliente.whatsapp %}
             <button type="button" title="Enviar WhatsApp"
-                    onclick="abrirWpp('{{ lista.cliente.whatsapp|cut:' '|cut:'('|cut:')'|cut:'-' }}', tplTeste, {nome:'{{ lista.cliente.nome_tratamento|escapejs }}', lista:'{{ lista.nome|escapejs }}', dias:'{{ lista.data_inicio_teste|timesince }}'})"
+                    onclick="abrirWpp('{{ lista.cliente.whatsapp|numero_wa }}', tplTeste, {nome:'{{ lista.cliente.nome_tratamento|escapejs }}', lista:'{{ lista.nome|escapejs }}', dias:'{{ lista.data_inicio_teste|timesince }}'})"
                     class="text-xs px-3 py-1.5 bg-green-50 hover:bg-green-100 text-green-700 rounded-lg font-medium transition">WhatsApp</button>
             {% endif %}
             <a href="{% url 'listas:detalhe' lista.pk %}" class="text-xs px-3 py-1.5 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg font-medium transition">Ver lista</a>
@@ -221,8 +222,9 @@
     for (const [k, v] of Object.entries(vars)) {
       msg = msg.replaceAll('{' + k + '}', v);
     }
-    const num = numero.replace(/\D/g, '');
-    window.open('https://wa.me/55' + num + '?text=' + encodeURIComponent(msg), '_blank');
+    let num = numero.replace(/\D/g, '');
+    if (!(num.length >= 12 && num.startsWith('55'))) num = '55' + num;
+    window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(msg), '_blank');
   }
 
   /* ── Gráfico ── */

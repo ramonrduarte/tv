@@ -3,6 +3,13 @@ from django import template
 register = template.Library()
 
 @register.filter
+def numero_wa(numero):
+    """Número para o link wa.me (só dígitos, com o 55)."""
+    from financeiro.baixa import numero_wa as _wa
+    return _wa(numero)
+
+
+@register.filter
 def get_item(dictionary, key):
     return dictionary.get(key, '')
 

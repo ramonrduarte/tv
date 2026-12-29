@@ -20,6 +20,10 @@ class Cliente(models.Model):
     def __str__(self):
         return self.nome
 
+    def save(self, *args, **kwargs):
+        _padronizar(self)
+        super().save(*args, **kwargs)
+
     @property
     def nome_tratamento(self):
         """Retorna apelido se cadastrado, senão o primeiro nome."""
@@ -97,6 +101,11 @@ class TemplateMensagem(models.Model):
         return msg
 
 
+def _padronizar(obj):
+    from financeiro.baixa import padronizar_telefone
+    obj.whatsapp = padronizar_telefone(obj.whatsapp)
+
+
 class Pagador(models.Model):
     nome = models.CharField('Nome', max_length=200)
     whatsapp = models.CharField('WhatsApp', max_length=20, blank=True)
@@ -110,6 +119,10 @@ class Pagador(models.Model):
 
     def __str__(self):
         return self.nome
+
+    def save(self, *args, **kwargs):
+        _padronizar(self)
+        super().save(*args, **kwargs)
 
 
 class NumeroPagamento(models.Model):
@@ -146,5 +159,6 @@ class NumeroPagamento(models.Model):
 
     def save(self, *args, **kwargs):
         from financeiro.baixa import numero_canonico
+        _padronizar(self)
         self.numero_canonico = numero_canonico(self.whatsapp)
         super().save(*args, **kwargs)

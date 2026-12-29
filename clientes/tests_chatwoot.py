@@ -110,3 +110,33 @@ class ContatosAPITests(TestCase):
     def test_lista_so_ativos(self):
         r = self.client.get('/api/v1/contatos/', HTTP_X_API_TOKEN='tok').json()
         self.assertEqual(r['contatos'], [{'numero': '1187654321', 'nome': 'Raquel'}])
+
+
+class PadronizarTelefoneTests(TestCase):
+    def test_formatos(self):
+        from financeiro.baixa import numero_wa, padronizar_telefone as p
+        self.assertEqual(p('51 99797-9715'), '+55 (51) 99797-9715')
+        self.assertEqual(p('555197979715'), '+55 (51) 99797-9715')   # sem o 9, como no painel
+        self.assertEqual(p('+5551997979715'), '+55 (51) 99797-9715')
+        self.assertEqual(p('5196004115'), '+55 (51) 99600-4115')
+        self.assertEqual(p('(51) 3333-4444'), '+55 (51) 3333-4444')    # fixo fica sem o 9
+        self.assertEqual(p('99797-9715'), '99797-9715')                 # sem DDD: não mexe
+        self.assertEqual(p(''), '')
+        self.assertEqual(numero_wa('51 99797-9715'), '5551997979715')
+
+    def test_salvar_padroniza(self):
+        c = Cliente.objects.create(nome='A', whatsapp='51 9797-9715')
+        self.assertEqual(c.whatsapp, '+55 (51) 99797-9715')
+        p = Pagador.objects.create(nome='B', whatsapp='555133334444')
+        self.assertEqual(p.whatsapp, '+55 (51) 3333-4444')
+
+    def test_busca_acha_numero_sem_formatacao(self):
+        from django.contrib.auth.models import User
+        User.objects.create_user('u', password='p')
+        self.client.login(username='u', password='p')
+        Cliente.objects.create(nome='Andre', whatsapp='51 99797-9715')
+        for termo in ('997979715', '99797-9715', '51 99797'):
+            r = self.client.get('/clientes/', {'q': termo})
+            self.assertContains(r, 'Andre', msg_prefix=termo)
+            r = self.client.get('/busca/', {'q': termo})
+            self.assertContains(r, 'Andre', msg_prefix=termo)
