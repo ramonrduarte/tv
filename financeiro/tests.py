@@ -66,6 +66,26 @@ class PlanoTests(Base):
         self.assertEqual(len(plano.futuras), 1)
         self.assertFalse(plano.fecha_exato)
 
+    def test_sobra_paga_um_mes_de_cada_lista_antes_de_repetir(self):
+        # Pagador com 4 listas de R$ 25, uma atrasada em cada, paga R$ 200:
+        # quita as 4 e adianta 1 mês de cada (não 4 meses de uma lista só).
+        pagador = Pagador.objects.create(nome='Jose Felipe', whatsapp='51 99999-0000')
+        listas = []
+        for i, nome in enumerate(['L1', 'L2', 'L3', 'L4']):
+            lista = ListaCanais.objects.create(cliente=self.cliente, pagador=pagador, nome=nome, usuario=nome,
+                                               senha='x', valor_mensalidade=Decimal('25'))
+            ListaCanais.objects.filter(pk=lista.pk).update(data_ativacao=HOJE - timedelta(days=90))
+            lista.refresh_from_db()
+            self.mens(lista, -60 + i)
+            listas.append(lista)
+        plano = planejar_baixa(ListaCanais.objects.filter(pagador=pagador), Decimal('200'))
+        self.assertEqual(len(plano.a_pagar), 4)
+        self.assertEqual(sorted(l.nome for l, _ in plano.futuras), ['L1', 'L2', 'L3', 'L4'])
+        self.assertEqual(plano.saldo, Decimal('0'))
+        # R$ 225: a quinta vai para a lista de vencimento mais antigo de novo.
+        plano = planejar_baixa(ListaCanais.objects.filter(pagador=pagador), Decimal('225'))
+        self.assertEqual([l.nome for l, _ in plano.futuras], ['L1', 'L2', 'L3', 'L4', 'L1'])
+
 
 def comprovante(**extra):
     dados = {

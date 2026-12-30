@@ -258,7 +258,7 @@ def planejar_baixa(listas, valor, gerar_futuras=True):
     """
     Monta o plano sem gravar nada. Paga as mais antigas primeiro e para na
     primeira que o valor não cobre. Só gera meses futuros quando todas as
-    mensalidades em aberto foram cobertas.
+    mensalidades em aberto foram cobertas, um mês de cada lista por vez.
     """
     from listas.models import add_one_month
 
@@ -275,17 +275,25 @@ def planejar_baixa(listas, valor, gerar_futuras=True):
         saldo -= m.valor
 
     if gerar_futuras and saldo > 0 and not plano.restantes:
-        for lista in listas:
+        # Próximo mês de cada lista; a sobra vai sempre para o vencimento mais
+        # antigo entre elas, então paga um mês de cada antes de repetir uma lista.
+        proximos = {}
+        for ordem, lista in enumerate(listas):
             if not lista.data_ativacao or lista.valor_mensalidade <= 0:
                 continue
             ultima = lista.mensalidades.order_by('-vencimento').first()
-            proximo = add_one_month(ultima.vencimento) if ultima else lista.data_ativacao
-            while saldo >= lista.valor_mensalidade:
-                if lista.mensalidades.filter(vencimento=proximo).exists():
-                    break
-                plano.futuras.append((lista, proximo))
-                saldo -= lista.valor_mensalidade
-                proximo = add_one_month(proximo)
+            proximos[ordem] = (lista, add_one_month(ultima.vencimento) if ultima else lista.data_ativacao)
+        while proximos:
+            ordem = min(proximos, key=lambda k: (proximos[k][1], k))
+            lista, proximo = proximos[ordem]
+            if saldo < lista.valor_mensalidade:
+                break
+            if lista.mensalidades.filter(vencimento=proximo).exists():
+                del proximos[ordem]
+                continue
+            plano.futuras.append((lista, proximo))
+            saldo -= lista.valor_mensalidade
+            proximos[ordem] = (lista, add_one_month(proximo))
 
     plano.saldo = saldo
     return plano
